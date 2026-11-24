@@ -1050,6 +1050,15 @@ body.px-on main{padding-bottom:0}
 @media (max-width:560px){ .pxhome{grid-template-columns:minmax(0,1fr)} }
 .rnav .rt-h[aria-current="page"]{background:var(--panel-2)}
 @media (prefers-reduced-motion:reduce){ .px *,.px-sheet,.px-lb{animation:none!important;transition:none!important} .px .plot.anim .fn{stroke-dashoffset:0} }
+
+/* NEW-Regel als kleine Tabelle im Lösungsweg */
+.px-new{border-collapse:separate;border-spacing:3px;margin:2px 0 8px;font:700 calc(15px*var(--z))/1 var(--ff-ui)}
+.px-new th{padding:0 10px 0 0;text-align:right;font-weight:600}
+.px-new td{width:36px;height:32px;text-align:center;border-radius:7px}
+.px-new td:not(:empty){background:color-mix(in srgb,var(--px-acc) 13%,var(--panel));color:var(--px-acc)}
+.px .plot .rc,.px-lb .plot .rc{fill:var(--dx);fill-opacity:.2;stroke:var(--dx);stroke-width:1.6}
+.px .plot .rc.o,.px-lb .plot .rc.o{fill:var(--right);fill-opacity:.12;stroke:var(--right);stroke-dasharray:5 4}
+.px .plot.anim .rc{animation:pxfade .5s ease both;animation-delay:var(--d,.3s)}
 </style>
 <script>
 (function(){
@@ -1105,6 +1114,7 @@ function kRun(s){
     if(rest.slice(0,2)==="!="){ out+=" ≠ "; i+=2; continue; } if(rest.slice(0,2)==="->"){ out+=" → "; i+=2; continue; }
     if(c==="*"){ out+="·"; i++; continue; }
     if(c==="-"){ out+="−"; i++; continue; }
+    if(rest.slice(0,2)==="''"){ out+="″"; i+=2; continue; }
     if(c==="'"){ out+="′"; i++; continue; }
     if(c==="<"){ out+="&lt;"; i++; continue; } if(c===">"){ out+="&gt;"; i++; continue; } if(c==="&"){ out+="&amp;"; i++; continue; }
     var m=/^[A-Za-zÄÖÜäöüß]+/.exec(rest);
@@ -1198,6 +1208,8 @@ function plot(cfg){
     for(var i=0;i<=n;i++){ var x=A.a+(A.b-A.a)*i/n; d+="L"+F.X(x).toFixed(1)+" "+F.Y(A.f(x)).toFixed(1); }
     for(var j=n;j>=0;j--){ var x2=A.a+(A.b-A.a)*j/n; d+="L"+F.X(x2).toFixed(1)+" "+F.Y(A.g?A.g(x2):0).toFixed(1); }
     s+='<path class="ar '+(A.cls||"a1")+'" d="'+d+'z" style="--d:'+(k*0.25+0.4)+'s"/>'; });
+  (cfg.rects||[]).forEach(function(R,k){ var y0=F.Y(0), y1=F.Y(R.h), x1=F.X(R.x1), x2=F.X(R.x2);
+    s+='<rect class="rc '+(R.cls||"")+'" x="'+Math.min(x1,x2).toFixed(1)+'" y="'+Math.min(y0,y1).toFixed(1)+'" width="'+Math.abs(x2-x1).toFixed(1)+'" height="'+Math.abs(y1-y0).toFixed(1)+'" style="--d:'+(k*0.12+0.3)+'s"/>'; });
   (cfg.segs||[]).forEach(function(L){ s+='<line class="sg '+(L.cls||"")+'" x1="'+F.X(L.x1)+'" y1="'+F.Y(L.y1)+'" x2="'+F.X(L.x2)+'" y2="'+F.Y(L.y2)+'"'+(L.dash?' stroke-dasharray="6 5"':'')+'/>'; });
   (cfg.fns||[]).forEach(function(G,k){ var a=G.from!=null?G.from:F.xr[0], b=G.to!=null?G.to:F.xr[1];
     s+='<path class="fn '+(G.cls||("f"+(k+1)))+(G.dash?' dsh':'')+'" d="'+pathOf(F,G.f,a,b)+'"'+(G.dash?'':' pathLength="1"')+' style="--d:'+(k*0.35)+'s"/>'; });
@@ -1245,7 +1257,7 @@ function konstrWidget(cfg,state,onChange,locked){
 /* ══════════ Teil 1 · 16 Plätze, je Platz mehrere Fassungen ══════════
    Jede Fassung ist eine Funktion (r) → Aufgabe. r ist ein Zufallsgenerator mit Startwert,
    feste Fassungen ignorieren ihn. Alle Lösungen sind nachgerechnet (test/daten.js). */
-var GEBIETE=["Integralrechnung","Funktionsbegriff","Lineare Funktionen","Quadratische Funktionen","Exponentialfunktionen","Polynomfunktionen","Änderungsmaße"];
+var GEBIETE=["Integralrechnung","Funktionsbegriff","Lineare Funktionen","Quadratische Funktionen","Exponentialfunktionen","Polynomfunktionen","Änderungsmaße","Ableitung"];
 
 /* Polynome: Koeffizienten von der höchsten Potenz abwärts */
 function pK(c,v){ v=v||"x"; var n=c.length-1, s="";
@@ -1271,12 +1283,14 @@ function mini(kind){ // kleine Graphen für „Funktion oder nicht?“
   else if(kind==="schleife") d=(function(){ var t=""; for(var i=0;i<=80;i++){ var a=2*Math.PI*i/80; t+=(i?"L":"M")+(cx+Math.sin(2*a)*42).toFixed(1)+" "+(cy-Math.sin(a)*38).toFixed(1); } return t; })();
   s+='<path class="fn f1" d="'+d+'"/></svg>'; return s; }
 
+var NEWTAB='<table class="px-new"><tr><th>$f$</th><td>N</td><td>E</td><td>W</td><td></td></tr><tr><th>$f\'$</th><td></td><td>N</td><td>E</td><td>W</td></tr></table>Beim Ableiten rutschen Nullstelle, Extremstelle und Wendestelle um einen Platz weiter.';
+var NEWTAB2='<table class="px-new"><tr><th>$F$</th><td>N</td><td>E</td><td>W</td><td></td><td></td></tr><tr><th>$f$</th><td></td><td>N</td><td>E</td><td>W</td><td></td></tr><tr><th>$f\'$</th><td></td><td></td><td>N</td><td>E</td><td>W</td></tr><tr><th>$f\'\'$</th><td></td><td></td><td></td><td>N</td><td>E</td></tr></table>Jede Zeile ist die Ableitung der Zeile darüber. Lies senkrecht: Was in einer Zeile N ist, ist in der Zeile darüber E.';
 var SLOTS=[
 /* 1 · Stammfunktion erkennen · 1 aus 5 */
 {fmt:"mc1",g:0,sub:"Unbestimmtes Integral",v:[
  function(){ var f=[6,-4,3]; return {title:"Stammfunktion erkennen",stem:"Gegeben ist die Funktion $f$ mit $f(x) = "+pK(f)+"$.<br>Kreuze jene Funktion an, die eine Stammfunktion von $f$ ist.",
   opts:[{h:"$F(x) = 2x^3 - 2x^2 + 3x + 7$",ok:1},{h:"$F(x) = 12x - 4$"},{h:"$F(x) = 2x^3 - 4x^2 + 3x$"},{h:"$F(x) = 6x^3 - 4x^2 + 3x$"},{h:"$F(x) = 3x^3 - 2x^2 + 3$"}],
-  tips:["Eine Stammfunktion $F$ erfüllt $F'(x) = f(x)$. Leite die Angebote ab.","Potenzregel rückwärts: $x^n$ wird zu ${1/n+1} * x^(n+1)$. Aus $6x^2$ wird $2x^3$."],
+  tips:["Integrieren ist das Umkehren des Ableitens: Eine Stammfunktion $F$ erfüllt $F'(x) = f(x)$. Leite die Angebote ab.","Potenzregel rückwärts: $x^n$ wird zu ${1/n+1} * x^(n+1)$. Aus $6x^2$ wird $2x^3$."],
   weg:[{t:"Gliedweise integrieren:",m:"$int[](6x^2 - 4x + 3) dx = 2x^3 - 2x^2 + 3x + c$"},{t:"Mit $c = 7$ ist das die angekreuzte Funktion. Probe:",m:"$(2x^3 - 2x^2 + 3x + 7)' = 6x^2 - 4x + 3$"},{t:"Die anderen Angebote: $12x - 4$ ist die Ableitung. Bei $2x^3 - 4x^2 + 3x$ fehlt das Halbieren von $4x$. Bei $6x^3$ fehlt das Dividieren durch 3."}],
   ggb:[{de:"f(x) = 6x^2 - 4x + 3"},{de:"Integral(f)",en:"Integral(f)",out:"2x³ − 2x² + 3x"},{de:"Ableitung(2x^3 - 2x^2 + 3x + 7)",en:"Derivative(2x^3-2x^2+3x+7)",out:"6x² − 4x + 3"}]}; },
  function(){ var f=[1,0,-2,1]; return {title:"Stammfunktion erkennen",stem:"Gegeben ist die Funktion $f$ mit $f(x) = "+pK(f)+"$.<br>Kreuze jene Funktion an, die eine Stammfunktion von $f$ ist.",
@@ -1306,12 +1320,12 @@ var SLOTS=[
   var f=[a,b,c0], F0=pI(f,0), y1=pF(F0)(x1)+cc, Fc=F0.slice(0,3).concat([cc]);
   return {title:"Stammfunktion durch einen Punkt",stem:"Gegeben ist die Funktion $f$ mit $f(x) = "+pK(f)+"$.<br>Bestimme jene Stammfunktion $F$ von $f$, deren Graph durch den Punkt $P("+fmt(x1)+" | "+fmt(y1)+")$ verläuft.",
    fields:[{l:"F(x) =",kind:"term",v:"x",ans:pT(Fc),show:pK(Fc)}],
-   tips:["Bilde zuerst alle Stammfunktionen: $F(x) = … + c$.","Setze den Punkt ein: $F("+fmt(x1)+") = "+fmt(y1)+"$ und löse nach $c$."],
+   tips:["Ableiten rückwärts: Bilde zuerst alle Stammfunktionen, $F(x) = … + c$.","Setze den Punkt ein: $F("+fmt(x1)+") = "+fmt(y1)+"$ und löse nach $c$."],
    weg:[{t:"Alle Stammfunktionen:",m:"$F(x) = "+pK(F0.slice(0,3))+" + c$"},{t:"Punkt einsetzen:",m:"$F("+fmt(x1)+") = "+fmt(pF(F0)(x1))+" + c = "+fmt(y1)+"$"},{t:"Also $c = "+fmt(cc)+"$ und",m:"$F(x) = "+pK(Fc)+"$"}],
    ggb:[{de:"f(x) = "+pK(f).replace(/−/g,"-")},{de:"G(x) = Integral(f)",en:"G(x)=Integral(f)",out:"G(x) = "+pK(F0.slice(0,3))},{de:"c = "+fmt(y1)+" - G("+fmt(x1)+")",en:"c="+y1+"-G("+x1+")",out:"c = "+fmt(cc)},{de:"F(x) = G(x) + c",en:"F(x)=G(x)+c",out:"F(x) = "+pK(Fc)}]}; }
 ]},
-/* 4 · Bestimmtes Integral · halboffen */
-{fmt:"input",g:0,sub:"Bestimmtes Integral",v:[
+/* 4 · Bestimmtes Integral, Fläche zwischen zwei Graphen · halboffen */
+{fmt:"input",g:0,sub:"Bestimmtes Integral und Fläche",v:[
  function(r){ var p=pickR(r,[3,-3,6]), q=pickR(r,[2,-2,4,-4]), c=pickR(r,[1,-1,5,2]), a=pickR(r,[0,1,-1]), b=a+pickR(r,[1,2,3]);
   var f=[p,q,c], F=pI(f,0), Fx=pF(F), val=Fx(b)-Fx(a);
   return {title:"Bestimmtes Integral berechnen",stem:"Berechne das bestimmte Integral $int["+fmt(a)+";"+fmt(b)+"]("+pK(f)+") dx$.",
@@ -1319,7 +1333,23 @@ var SLOTS=[
    tips:["Hauptsatz: $int[a;b] f(x) dx = F(b) - F(a)$ mit einer Stammfunktion $F$.","Eine Stammfunktion ist $F(x) = "+pK(F)+"$."],
    weg:[{t:"Stammfunktion:",m:"$F(x) = "+pK(F)+"$"},{t:"Grenzen einsetzen:",m:"$F("+fmt(b)+") - F("+fmt(a)+") = "+fmt(Fx(b),3)+" - ("+fmt(Fx(a),3)+") = "+fmt(val,3)+"$"}],
    wfig:{xr:[a-1,b+1],yr:null,fns:[{f:pF(f),lab:"f"}],areas:[{f:pF(f),a:a,b:b}]},
-   ggb:[{de:"f(x) = "+pK(f)},{de:"Integral(f, "+fmt(a)+", "+fmt(b)+")",en:"Integral(f,"+a+","+b+")",out:fmt(val,2)}]}; }
+   ggb:[{de:"f(x) = "+pK(f)},{de:"Integral(f, "+fmt(a)+", "+fmt(b)+")",en:"Integral(f,"+a+","+b+")",out:fmt(val,2)}]}; },
+ function(r){ var k=pickR(r,[2,3,4]), f=function(x){ return k*x; }, g=function(x){ return x*x; }, A=k*k*k/6;
+  return {title:"Fläche zwischen zwei Graphen",stem:"Gegeben sind die Funktionen $f$ mit $f(x) = "+k+"x$ und $g$ mit $g(x) = x^2$.<br>Berechne den Inhalt der Fläche, die von den beiden Graphen eingeschlossen wird.",
+   fig:{xr:[-0.8,k+0.8],yr:[-1,k*k+1.5],sx:1,sy:k>2?2:1,fns:[{f:f,lab:"f",cls:"f1",labAt:1,dx:-14,dy:-10},{f:g,lab:"g",cls:"f2",labAt:k-0.5,dx:10,dy:16}]},
+   fields:[{l:"A =",kind:"num",ans:A,tol:0.01,unit:"FE"}],
+   tips:["Schnittstellen: $"+k+"x = x^2$ ⇔ $x(x - "+k+") = 0$.","Zwischen den Schnittstellen liegt $f$ oben: $A = int[0;"+k+"](f(x) - g(x)) dx$."],
+   weg:[{t:"Schnittstellen:",m:"$"+k+"x = x^2$ ⇔ $x = 0$ oder $x = "+k+"$"},{t:"Oberer Graph minus unterer Graph integrieren:",m:"$A = int[0;"+k+"]("+k+"x - x^2) dx = ["+(k===2?"":"{"+k+"/2}")+"x^2 - {1/3}x^3]$"},{t:"",m:"$A = {"+k*k*k+"/2} - {"+k*k*k+"/3} = {"+k*k*k+"/6} ≈ "+fmt(A,2)+"$"}],
+   wfig:{xr:[-0.8,k+0.8],yr:[-1,k*k+1.5],sy:k>2?2:1,fns:[{f:f,lab:"f",cls:"f1",labAt:1,dx:-14,dy:-10},{f:g,lab:"g",cls:"f2",labAt:k-0.5,dx:10,dy:16}],areas:[{f:f,g:g,a:0,b:k}]},
+   ggb:[{de:"f(x) = "+k+"x"},{de:"g(x) = x^2"},{de:"Schneide(f, g)",en:"Intersect(f,g)",out:"(0 | 0), ("+k+" | "+k*k+")"},{de:"IntegralZwischen(f, g, 0, "+k+")",en:"IntegralBetween(f,g,0,"+k+")",out:fmt(A,2)}]}; },
+ function(r){ var m=pickR(r,[1,4,9]), w=Math.sqrt(m), f=function(x){ return m-x*x; }, g=function(x){ return x*x-m; }, A=8/3*m*w;
+  return {title:"Fläche zwischen zwei Graphen",stem:"Gegeben sind die Funktionen $f$ mit $f(x) = "+m+" - x^2$ und $g$ mit $g(x) = x^2 - "+m+"$.<br>Berechne den Inhalt der Fläche, die von den beiden Graphen eingeschlossen wird.",
+   fig:{xr:[-w-1,w+1],yr:[-m-1.5,m+1.5],sx:1,sy:m>4?2:1,fns:[{f:f,lab:"f",cls:"f1",labAt:w+0.5},{f:g,lab:"g",cls:"f2",labAt:w+0.5}]},
+   fields:[{l:"A =",kind:"num",ans:A,tol:0.01,unit:"FE"}],
+   tips:["Schnittstellen: $"+m+" - x^2 = x^2 - "+m+"$ ⇔ $x^2 = "+m+"$.","Integriere $f(x) - g(x) = "+(2*m)+" - 2x^2$ zwischen den Schnittstellen."],
+   weg:[{t:"Schnittstellen:",m:"$x^2 = "+m+"$ ⇔ $x = ±"+w+"$"},{t:"",m:"$A = int[-"+w+";"+w+"]("+(2*m)+" - 2x^2) dx = ["+(2*m)+"x - {2/3}x^3]$"},{t:"",m:"$A = 2 * ("+(2*m*w)+" - {"+(2*m*w)+"/3}) = "+fmt(A,2)+"$"}],
+   wfig:{xr:[-w-1,w+1],yr:[-m-1.5,m+1.5],sy:m>4?2:1,fns:[{f:f,lab:"f",cls:"f1",labAt:w+0.5},{f:g,lab:"g",cls:"f2",labAt:w+0.5}],areas:[{f:f,g:g,a:-w,b:w}]},
+   ggb:[{de:"f(x) = "+m+" - x^2"},{de:"g(x) = x^2 - "+m},{de:"Schneide(f, g)",en:"Intersect(f,g)",out:"(−"+w+" | 0), ("+w+" | 0)"},{de:"IntegralZwischen(f, g, -"+w+", "+w+")",en:"IntegralBetween(f,g,-"+w+","+w+")",out:fmt(A,2)}]}; }
 ]},
 /* 5 · Integral und Fläche · 2 aus 5 */
 {fmt:"mc2",g:0,sub:"Integral und Fläche",v:[
@@ -1338,91 +1368,91 @@ var SLOTS=[
   wfig:{xr:[-2.2,4.4],yr:[-5.5,4.8],fns:[{f:f,lab:"f",labAt:3.9}],areas:[{f:f,a:-1,b:3,cls:"a1"},{f:f,a:3,b:4,cls:"a2"}]},
   ggb:[{de:"f(x) = -x^2 + 2x + 3"},{de:"Nullstelle(f)",en:"Root(f)",out:"(−1 | 0), (3 | 0)"},{de:"Integral(f, -1, 3)",en:"Integral(f,-1,3)",out:"10,67"},{de:"Integral(f, 3, 4)",en:"Integral(f,3,4)",out:"−2,33"}]}; }
 ]},
-/* 6 · Fläche zwischen zwei Funktionen · halboffen */
-{fmt:"input",g:0,sub:"Fläche zwischen zwei Funktionen",v:[
- function(r){ var k=pickR(r,[2,3,4]), f=function(x){ return k*x; }, g=function(x){ return x*x; }, A=k*k*k/6;
-  return {title:"Fläche zwischen zwei Graphen",stem:"Gegeben sind die Funktionen $f$ mit $f(x) = "+k+"x$ und $g$ mit $g(x) = x^2$.<br>Berechne den Inhalt der Fläche, die von den beiden Graphen eingeschlossen wird.",
-   fig:{xr:[-0.8,k+0.8],yr:[-1,k*k+1.5],sx:1,sy:k>2?2:1,fns:[{f:f,lab:"f",cls:"f1",labAt:1,dx:-14,dy:-10},{f:g,lab:"g",cls:"f2",labAt:k-0.5,dx:10,dy:16}]},
-   fields:[{l:"A =",kind:"num",ans:A,tol:0.01,unit:"FE"}],
-   tips:["Schnittstellen: $"+k+"x = x^2$ ⇔ $x(x - "+k+") = 0$.","Zwischen den Schnittstellen liegt $f$ oben: $A = int[0;"+k+"](f(x) - g(x)) dx$."],
-   weg:[{t:"Schnittstellen:",m:"$"+k+"x = x^2$ ⇔ $x = 0$ oder $x = "+k+"$"},{t:"Oberer Graph minus unterer Graph integrieren:",m:"$A = int[0;"+k+"]("+k+"x - x^2) dx = ["+(k===2?"":"{"+k+"/2}")+"x^2 - {1/3}x^3]$"},{t:"",m:"$A = {"+k*k*k+"/2} - {"+k*k*k+"/3} = {"+k*k*k+"/6} ≈ "+fmt(A,2)+"$"}],
-   wfig:{xr:[-0.8,k+0.8],yr:[-1,k*k+1.5],sy:k>2?2:1,fns:[{f:f,lab:"f",cls:"f1",labAt:1,dx:-14,dy:-10},{f:g,lab:"g",cls:"f2",labAt:k-0.5,dx:10,dy:16}],areas:[{f:f,g:g,a:0,b:k}]},
-   ggb:[{de:"f(x) = "+k+"x"},{de:"g(x) = x^2"},{de:"Schneide(f, g)",en:"Intersect(f,g)",out:"(0 | 0), ("+k+" | "+k*k+")"},{de:"IntegralZwischen(f, g, 0, "+k+")",en:"IntegralBetween(f,g,0,"+k+")",out:fmt(A,2)}]}; },
- function(r){ var m=pickR(r,[1,4,9]), w=Math.sqrt(m), f=function(x){ return m-x*x; }, g=function(x){ return x*x-m; }, A=8/3*m*w;
-  return {title:"Fläche zwischen zwei Graphen",stem:"Gegeben sind die Funktionen $f$ mit $f(x) = "+m+" - x^2$ und $g$ mit $g(x) = x^2 - "+m+"$.<br>Berechne den Inhalt der Fläche, die von den beiden Graphen eingeschlossen wird.",
-   fig:{xr:[-w-1,w+1],yr:[-m-1.5,m+1.5],sx:1,sy:m>4?2:1,fns:[{f:f,lab:"f",cls:"f1",labAt:w+0.5},{f:g,lab:"g",cls:"f2",labAt:w+0.5}]},
-   fields:[{l:"A =",kind:"num",ans:A,tol:0.01,unit:"FE"}],
-   tips:["Schnittstellen: $"+m+" - x^2 = x^2 - "+m+"$ ⇔ $x^2 = "+m+"$.","Integriere $f(x) - g(x) = "+(2*m)+" - 2x^2$ zwischen den Schnittstellen."],
-   weg:[{t:"Schnittstellen:",m:"$x^2 = "+m+"$ ⇔ $x = ±"+w+"$"},{t:"",m:"$A = int[-"+w+";"+w+"]("+(2*m)+" - 2x^2) dx = ["+(2*m)+"x - {2/3}x^3]$"},{t:"",m:"$A = 2 * ("+(2*m*w)+" - {"+(2*m*w)+"/3}) = "+fmt(A,2)+"$"}],
-   wfig:{xr:[-w-1,w+1],yr:[-m-1.5,m+1.5],sy:m>4?2:1,fns:[{f:f,lab:"f",cls:"f1",labAt:w+0.5},{f:g,lab:"g",cls:"f2",labAt:w+0.5}],areas:[{f:f,g:g,a:-w,b:w}]},
-   ggb:[{de:"f(x) = "+m+" - x^2"},{de:"g(x) = x^2 - "+m},{de:"Schneide(f, g)",en:"Intersect(f,g)",out:"(−"+w+" | 0), ("+w+" | 0)"},{de:"IntegralZwischen(f, g, -"+w+", "+w+")",en:"IntegralBetween(f,g,-"+w+","+w+")",out:fmt(A,2)}]}; }
+/* 6 · Untersumme und Obersumme · halboffen */
+{fmt:"input",g:0,sub:"Unter- und Obersumme",v:[
+ function(r){ var C=pickR(r,[{a:0.5,c:1,b:4,n:4},{a:0.25,c:2,b:4,n:4},{a:1,c:1,b:2,n:4},{a:-0.25,c:5,b:4,n:4},{a:-1,c:5,b:2,n:4}]), kind=pickR(r,["Unter","Ober"]);
+  var f=function(x){ return C.a*x*x+C.c; }, d=C.b/C.n, inc=C.a>0, xs=[], i;
+  for(i=0;i<C.n;i++) xs.push(i*d);
+  var hU=xs.map(function(x){ return inc?f(x):f(x+d); }), hO=xs.map(function(x){ return inc?f(x+d):f(x); });
+  var sum=function(a){ return a.reduce(function(s,v){ return s+v; },0); }, U=d*sum(hU), O=d*sum(hO), I=C.a*Math.pow(C.b,3)/3+C.c*C.b;
+  var H=kind==="Unter"?hU:hO, S=kind==="Unter"?U:O, rects=function(h,cls){ return xs.map(function(x,j){ return {x1:x,x2:x+d,h:h[j],cls:cls}; }); };
+  var fig={xr:[-0.4,C.b+0.6],fns:[{f:f,from:0,to:C.b+0.4,lab:"f"}],rects:rects(H,"")};
+  var side=(kind==="Unter")===inc?"linken":"rechten";
+  return {title:kind+"summe berechnen",stem:"Die Fläche zwischen dem Graphen von $f$ mit $f(x) = "+pK([C.a,0,C.c])+"$ und der $x$-Achse im Intervall $[0; "+fmt(C.b)+"]$ wird durch "+C.n+" gleich breite Streifen angenähert. Die Abbildung zeigt die Rechtecke der "+kind+"summe.<br>Berechne die "+kind+"summe.",
+   fig:fig,
+   fields:[{l:(kind==="Unter"?"U":"O")+" =",kind:"num",ans:S,tol:0.01}],
+   tips:["Jeder Streifen ist "+fmt(d)+" breit. Die Höhe ist bei der "+kind+"summe der "+(kind==="Unter"?"kleinste":"größte")+" Funktionswert im Streifen.","$f$ ist "+(inc?"steigend":"fallend")+", die Höhe ist also immer der Funktionswert am "+side+" Rand des Streifens."],
+   weg:[{t:"Streifenbreite:",m:"$Δx = {"+fmt(C.b)+"/"+C.n+"} = "+fmt(d)+"$"},{t:"Höhen: Funktionswerte am "+side+" Rand",m:"$"+H.map(function(v){ return fmt(v,4); }).join(";  ")+"$"},{t:"",m:"$"+(kind==="Unter"?"U":"O")+" = "+fmt(d)+" * ("+H.map(function(v){ return fmt(v,4); }).join(" + ")+") = "+fmt(S,4)+"$"},{t:"Zum Vergleich: Untersumme "+fmt(U,4)+", Obersumme "+fmt(O,4)+", exakter Flächeninhalt $int[0;"+fmt(C.b)+"] f(x) dx ≈ "+fmt(I,2)+"$. Es gilt immer $U <= A <= O$; mit mehr Streifen rücken beide an $A$ heran."}],
+   wfig:{xr:[-0.4,C.b+0.6],fns:[{f:f,from:0,to:C.b+0.4,lab:"f"}],rects:rects(hO,"o").concat(rects(hU,""))},
+   ggb:[{de:"f(x) = "+pK([C.a,0,C.c]).replace(/,/g,".")},{de:"Untersumme(f, 0, "+fmt(C.b)+", "+C.n+")",en:"LowerSum(f,0,"+C.b+","+C.n+")",out:fmt(U,2)},{de:"Obersumme(f, 0, "+fmt(C.b)+", "+C.n+")",en:"UpperSum(f,0,"+C.b+","+C.n+")",out:fmt(O,2)},{de:"Integral(f, 0, "+fmt(C.b)+")",en:"Integral(f,0,"+C.b+")",out:fmt(I,2)}]}; }
 ]},
-/* 7 · Spezielle Integrale · Zuordnung 2 zu 4 */
-{fmt:"zuord",g:0,sub:"Spezielle Integrale",v:[
- function(){ return {title:"Spezielle Stammfunktionen",stem:"Ordne den beiden Integralen jeweils die passende Stammfunktion (aus A bis D) zu.",
-  rows:[{h:"$int[] cos(x) dx$",key:"A"},{h:"$int[] {1/x} dx$ für $x > 0$",key:"C"}],
-  opts:[{key:"A",h:"$sin(x) + c$"},{key:"B",h:"$-sin(x) + c$"},{key:"C",h:"$ln(x) + c$"},{key:"D",h:"$-{1/x^2} + c$"}],
-  tips:["Leite die Angebote ab und vergleiche.","$(sin x)' = cos x$ und $(ln x)' = {1/x}$."],
-  weg:[{t:"",m:"$(sin(x))' = cos(x)$, also $int[] cos(x) dx = sin(x) + c$"},{t:"",m:"$(ln(x))' = {1/x}$, also $int[] {1/x} dx = ln(x) + c$"},{t:"D ist die Ableitung von ${1/x}$, nicht die Stammfunktion."}],
-  ggb:[{de:"Integral(cos(x))",en:"Integral(cos(x))",out:"sin(x)"},{de:"Integral(1/x)",en:"Integral(1/x)",out:"ln(|x|)"}]}; },
- function(){ return {title:"Spezielle Stammfunktionen",stem:"Ordne den beiden Integralen jeweils die passende Stammfunktion (aus A bis D) zu.",
-  rows:[{h:"$int[] e^(3x) dx$",key:"B"},{h:"$int[] sin(x) dx$",key:"D"}],
-  opts:[{key:"A",h:"$3e^(3x) + c$"},{key:"B",h:"${1/3}e^(3x) + c$"},{key:"C",h:"$cos(x) + c$"},{key:"D",h:"$-cos(x) + c$"}],
-  tips:["Bei $e^(kx)$ muss nach dem Integrieren durch $k$ dividiert werden.","$(cos x)' = -sin x$. Welches Vorzeichen braucht die Stammfunktion von $sin x$?"],
-  weg:[{t:"Probe durch Ableiten:",m:"$({1/3}e^(3x))' = {1/3} * 3e^(3x) = e^(3x)$"},{t:"",m:"$(-cos(x))' = sin(x)$"},{t:"A ist die Ableitung von $e^(3x)$, C hat das falsche Vorzeichen."}],
-  ggb:[{de:"Integral(exp(3x))",en:"Integral(exp(3x))",out:"⅓ ℯ^(3x)"},{de:"Integral(sin(x))",en:"Integral(sin(x))",out:"−cos(x)"}]}; },
- function(){ return {title:"Spezielle Stammfunktionen",stem:"Ordne den beiden Integralen jeweils die passende Stammfunktion (aus A bis D) zu.",
-  rows:[{h:"$int[] {2/x} dx$ für $x > 0$",key:"A"},{h:"$int[] {1/x^2} dx$",key:"C"}],
-  opts:[{key:"A",h:"$2 * ln(x) + c$"},{key:"B",h:"$-{2/x^2} + c$"},{key:"C",h:"$-{1/x} + c$"},{key:"D",h:"${1/x} + c$"}],
-  tips:["Schreibe ${1/x^2} = x^(-2)$ und verwende die Potenzregel.","Die Potenzregel gilt nicht für $x^(-1)$. Dafür gibt es den Logarithmus."],
-  weg:[{t:"",m:"$int[] {2/x} dx = 2 * int[] {1/x} dx = 2 * ln(x) + c$"},{t:"",m:"$int[] x^(-2) dx = {x^(-1)/-1} + c = -{1/x} + c$"},{t:"Probe:",m:"$(-{1/x})' = {1/x^2}$"}],
-  ggb:[{de:"Integral(2/x)",en:"Integral(2/x)",out:"2 ln(|x|)"},{de:"Integral(1/x^2)",en:"Integral(1/x^2)",out:"−1/x"}]}; }
+/* 7 · Ableitung und Graph (NEW-Regel) · Zuordnung 2 zu 4 */
+{fmt:"zuord",g:7,sub:"NEW-Regel",v:[
+ function(){ return {title:"Von f′ auf f schließen",stem:"Ordne den beiden Aussagen über die Ableitungsfunktion $f'$ jeweils die passende Aussage über $f$ (aus A bis D) zu.",
+  rows:[{h:"$f'(x_0) = 0$ und $f'$ wechselt bei $x_0$ das Vorzeichen.",key:"A"},{h:"$f'$ hat bei $x_0$ eine lokale Extremstelle.",key:"B"}],
+  opts:[{key:"A",h:"$f$ hat bei $x_0$ eine lokale Extremstelle."},{key:"B",h:"$f$ hat bei $x_0$ eine Wendestelle."},{key:"C",h:"$f$ hat bei $x_0$ eine Nullstelle."},{key:"D",h:"$f$ ist bei $x_0$ streng monoton fallend."}],
+  tips:["NEW-Regel: Nullstelle, Extremstelle, Wendestelle rutschen beim Ableiten um einen Platz weiter.","Die Nullstellen von $f'$ sind die Extremstellen von $f$, die Extremstellen von $f'$ sind die Wendestellen von $f$."],
+  weg:[{t:NEWTAB},{t:"Nullstelle von $f'$ mit Vorzeichenwechsel: $f$ wechselt dort von steigend auf fallend oder umgekehrt, also Extremstelle (A)."},{t:"Extremstelle von $f'$: Die Steigung von $f$ ist dort am größten oder kleinsten, die Krümmung wechselt, also Wendestelle (B)."},{t:"Über Nullstellen von $f$ sagt $f'$ nichts aus (C)."}],
+  ggb:[{de:"f(x) = x^3 - 3x"},{de:"Ableitung(f)",en:"Derivative(f)",out:"3x² − 3"},{de:"Nullstelle(f')",en:"Root(f')",out:"(−1 | 0), (1 | 0)"},{de:"Extremum(f)",en:"Extremum(f)",out:"(−1 | 2), (1 | −2)"}]}; },
+ function(){ return {title:"Grad der Ableitung",stem:"Ordne den beiden Aussagen jeweils den passenden Grad (aus A bis D) zu.",
+  rows:[{h:"$f$ ist eine Polynomfunktion vom Grad 4. Dann hat $f'$ …",key:"A"},{h:"$f'$ ist eine Polynomfunktion vom Grad 4. Dann hat $f$ …",key:"B"}],
+  opts:[{key:"A",h:"… den Grad 3."},{key:"B",h:"… den Grad 5."},{key:"C",h:"… den Grad 4."},{key:"D",h:"… den Grad 2."}],
+  tips:["Beim Ableiten sinkt die höchste Hochzahl um 1: aus $x^4$ wird $4x^3$.","Umgekehrt: Wenn $f'$ den Grad 4 hat, hatte $f$ einen Grad mehr."],
+  weg:[{t:"Ableiten senkt den Grad um 1:",m:"$f(x) = ax^4 + …$ ⇒ $f'(x) = 4ax^3 + …$ (Grad 3, A)"},{t:"Hat $f'$ den Grad 4, dann hat $f$ den Grad 5 (B), denn $(ax^5)' = 5ax^4$."},{t:"Daraus folgt auch: Grad 4 hat höchstens 3 Extremstellen, weil $f'$ (Grad 3) höchstens 3 Nullstellen hat."}]}; },
+ function(){ return {title:"Die NEW-Regel",stem:"$F$ ist eine Stammfunktion von $f$. Ordne den beiden Aussagen jeweils die passende Folgerung (aus A bis D) zu.",
+  rows:[{h:"$f''(x_0) = 0$ und $f''$ wechselt bei $x_0$ das Vorzeichen.",key:"A"},{h:"$f(x_0) = 0$ und $f$ wechselt bei $x_0$ das Vorzeichen.",key:"B"}],
+  opts:[{key:"A",h:"$f$ hat bei $x_0$ eine Wendestelle."},{key:"B",h:"$F$ hat bei $x_0$ eine Extremstelle."},{key:"C",h:"$f$ hat bei $x_0$ eine Extremstelle."},{key:"D",h:"$F$ hat bei $x_0$ eine Wendestelle."}],
+  tips:["Schreibe die Kette $F$, $f$, $f'$, $f''$ untereinander und rücke N, E, W jeweils um einen Platz weiter.","$f$ ist die Ableitung von $F$."],
+  weg:[{t:NEWTAB2},{t:"Nullstelle von $f''$ mit Vorzeichenwechsel: Wendestelle von $f$ (A)."},{t:"Nullstelle von $f = F'$ mit Vorzeichenwechsel: Extremstelle von $F$ (B)."}]}; }
 ]},
-/* 8 · Spezielle Integrale · Lückentext */
-{fmt:"luecke",g:0,sub:"Spezielle Integrale",v:[
- function(){ return {title:"Integral der Sinusfunktion",stem:"Ergänze den Satz so, dass er mathematisch korrekt ist.",
-  text:"Das Integral $int[0;π] sin(x) dx$ hat den Wert __1__, weil __2__ gilt.",
-  g1:["$0$","$2$","$-2$"],k1:1,g2:["$sin(π) - sin(0) = 0$","$-cos(π) + cos(0) = 2$","$cos(π) - cos(0) = -2$"],k2:1,
-  tips:["Eine Stammfunktion von $sin(x)$ ist $-cos(x)$.","$cos(π) = -1$ und $cos(0) = 1$."],
-  weg:[{t:"",m:"$int[0;π] sin(x) dx = [-cos(x)] = -cos(π) - (-cos(0)) = 1 + 1 = 2$"},{t:"Der Graph von $sin$ liegt in $[0; π]$ über der $x$-Achse, das Integral muss positiv sein."}],
-  wfig:{xr:[-0.4,3.6],yr:[-0.5,1.4],sx:1,sy:0.5,fns:[{f:Math.sin,lab:"sin"}],areas:[{f:Math.sin,a:0,b:Math.PI}]},
-  ggb:[{de:"Integral(sin(x), 0, π)",en:"Integral(sin(x),0,pi)",out:"2"}]}; },
- function(){ return {title:"Integral von 1/x",stem:"Ergänze den Satz so, dass er mathematisch korrekt ist.",
-  text:"Es gilt $int[1;e] {1/x} dx$ = __1__, denn eine Stammfunktion von ${1/x}$ für $x > 0$ ist __2__.",
-  g1:["$1$","$e - 1$","$0$"],k1:0,g2:["$ln(x)$","$-{1/x^2}$","${1/2}x^2$"],k2:0,
-  tips:["Welche Funktion hat die Ableitung ${1/x}$?","$ln(e) = 1$ und $ln(1) = 0$."],
-  weg:[{t:"",m:"$(ln(x))' = {1/x}$"},{t:"",m:"$int[1;e] {1/x} dx = ln(e) - ln(1) = 1 - 0 = 1$"}],
-  wfig:{xr:[-0.2,3.2],yr:[-0.3,2.2],sx:1,sy:0.5,fns:[{f:function(x){ return 1/x; },from:0.35,lab:"1/x"}],areas:[{f:function(x){ return 1/x; },a:1,b:Math.E}]},
-  ggb:[{de:"Integral(1/x, 1, ℯ)",en:"Integral(1/x,1,exp(1))",out:"1"}]}; },
- function(){ return {title:"Integral der Exponentialfunktion",stem:"Ergänze den Satz so, dass er mathematisch korrekt ist.",
-  text:"Das Integral $int[0;1] e^x dx$ hat den Wert __1__, dieser Wert ist __2__ als 1.",
-  g1:["$e - 1$","$e$","$1$"],k1:0,g2:["größer","kleiner","weder größer noch kleiner"],k2:0,
-  tips:["$e^x$ ist seine eigene Stammfunktion.","$e ≈ 2,718$."],
-  weg:[{t:"",m:"$int[0;1] e^x dx = e^1 - e^0 = e - 1 ≈ 1,718$"},{t:"Das ist größer als 1. Passt auch zum Bild: Die Fläche liegt über dem Quadrat mit Höhe 1."}],
-  wfig:{xr:[-0.4,1.6],yr:[-0.3,3.2],sx:0.5,sy:1,fns:[{f:Math.exp,lab:"e^x"}],areas:[{f:Math.exp,a:0,b:1}]},
-  ggb:[{de:"Integral(exp(x), 0, 1)",en:"Integral(exp(x),0,1)",out:"1,72"}]}; }
+/* 8 · Ableitung, Grad und Nullstellen · Lückentext */
+{fmt:"luecke",g:7,sub:"Grad und Ableitung",v:[
+ function(){ return {title:"Grad und Extremstellen",stem:"Ergänze den Satz so, dass er mathematisch korrekt ist.",
+  text:"Eine Polynomfunktion $f$ vom Grad 3 hat höchstens __1__ lokale Extremstellen, denn ihre Ableitung $f'$ hat den Grad __2__.",
+  g1:["2","3","1"],k1:0,g2:["2","3","4"],k2:0,
+  tips:["Extremstellen von $f$ sind Nullstellen von $f'$.","Wie viele Nullstellen kann eine quadratische Funktion höchstens haben?"],
+  weg:[{t:"$f$ hat Grad 3, also hat $f'$ Grad 2."},{t:"Eine Funktion vom Grad 2 hat höchstens 2 Nullstellen, also hat $f$ höchstens 2 Extremstellen."}],
+  wfig:{xr:[-2.4,2.4],yr:[-2.6,2.6],sx:1,sy:1,fns:[{f:function(x){ return x*x*x-3*x; },lab:"f",labAt:2.15},{f:function(x){ return 3*x*x-3; },cls:"f2",dash:1,lab:"f′",labAt:1.25,dx:6}],pts:[{x:-1,y:2},{x:1,y:-2}]}}; },
+ function(){ return {title:"Monotonie und Krümmung",stem:"Ergänze den Satz so, dass er mathematisch korrekt ist.",
+  text:"Gilt $f'(x) > 0$ für alle $x$ eines Intervalls, dann ist $f$ dort __1__. Gilt $f''(x) < 0$, dann ist $f$ dort __2__.",
+  g1:["streng monoton steigend","streng monoton fallend","positiv"],k1:0,g2:["rechtsgekrümmt","linksgekrümmt","negativ"],k2:0,
+  tips:["$f'$ ist die Steigung von $f$.","$f''$ ist die Steigung von $f'$: Wird die Steigung kleiner, biegt der Graph nach rechts."],
+  weg:[{t:"$f' > 0$: positive Steigung, $f$ ist streng monoton steigend. Ob $f$ selbst positiv ist, sagt $f'$ nicht."},{t:"$f'' < 0$: die Steigung nimmt ab, der Graph ist rechtsgekrümmt (wie eine Kuppe)."}]}; },
+ function(){ var f=function(x){ return x*x*x-3*x; }; return {title:"Nullstellen und Extremstellen",stem:"Gegeben ist $f(x) = x^3 - 3x$. Ergänze den Satz so, dass er mathematisch korrekt ist.",
+  text:"$f$ hat die Nullstellen __1__ und die lokalen Extremstellen __2__.",
+  g1:["$0$, $sqrt(3)$ und $-sqrt(3)$","$0$, 1 und $-1$","nur 0"],k1:0,g2:["1 und $-1$","0 und $sqrt(3)$","3 und $-3$"],k2:0,
+  tips:["Nullstellen: $x$ herausheben, $x(x^2 - 3) = 0$.","Extremstellen: $f'(x) = 3x^2 - 3 = 0$."],
+  weg:[{t:"",m:"$x(x^2 - 3) = 0$ ⇒ $x = 0$ oder $x = ±sqrt(3) ≈ ±1,73$"},{t:"",m:"$f'(x) = 3x^2 - 3 = 0$ ⇒ $x = ±1$"},{t:"Kontrolle mit der NEW-Regel: Die Extremstellen von $f$ sind die Nullstellen von $f'$."}],
+  wfig:{xr:[-2.4,2.4],yr:[-2.6,2.6],sx:1,sy:1,fns:[{f:f,lab:"f",labAt:2.15}],pts:[{x:-1.732,y:0,lab:"−√3",dy:18},{x:0,y:0},{x:1.732,y:0,lab:"√3",dy:18},{x:-1,y:2,lab:"H(−1 | 2)",dy:-12},{x:1,y:-2,lab:"T(1 | −2)",dy:22}]},
+  ggb:[{de:"f(x) = x^3 - 3x"},{de:"Nullstelle(f)",en:"Root(f)",out:"(−1,73 | 0), (0 | 0), (1,73 | 0)"},{de:"Extremum(f)",en:"Extremum(f)",out:"(−1 | 2), (1 | −2)"}]}; }
 ]},
-/* 9 · Integral im Kontext · 1 aus 5 */
-{fmt:"mc1",g:0,sub:"Integral im Kontext",v:[
+/* 9 · Weg, Geschwindigkeit, Beschleunigung · 1 aus 5 */
+{fmt:"mc1",g:0,sub:"Weg, Geschwindigkeit, Beschleunigung",v:[
  function(){ return {title:"Weg aus der Geschwindigkeit",stem:"Die Funktion $v$ beschreibt die Geschwindigkeit eines Radfahrers in Metern pro Sekunde, $t$ ist die Zeit in Sekunden. Es gilt $v(t) > 0$.<br>Kreuze an, was $int[0;10] v(t) dt$ angibt.",
   opts:[{h:"den in den ersten 10 Sekunden zurückgelegten Weg in Metern",ok:1},{h:"die mittlere Geschwindigkeit in den ersten 10 Sekunden"},{h:"die Beschleunigung nach 10 Sekunden"},{h:"die Geschwindigkeit nach 10 Sekunden"},{h:"den in der zehnten Sekunde zurückgelegten Weg"}],
   tips:["Einheiten: (m/s) · s = m.","Das Integral einer Änderungsrate ist die Änderung des Bestands, hier des Weges."],
   weg:[{t:"$v$ ist die Ableitung des Weges $s$. Hauptsatz:",m:"$int[0;10] v(t) dt = s(10) - s(0)$"},{t:"Das ist der Weg in den ersten 10 Sekunden. Die mittlere Geschwindigkeit wäre ${1/10} * int[0;10] v(t) dt$."}]}; },
- function(){ return {title:"Wassermenge aus der Zuflussrate",stem:"In einem Becken sind zu Beginn ($t = 0$) 200 Liter Wasser. Die Funktion $z$ beschreibt die Zuflussrate in Litern pro Minute.<br>Kreuze jenen Ausdruck an, der die Wassermenge nach 30 Minuten angibt.",
-  opts:[{h:"$200 + int[0;30] z(t) dt$",ok:1},{h:"$int[0;30] z(t) dt$"},{h:"$200 + z(30)$"},{h:"$200 * int[0;30] z(t) dt$"},{h:"$z(30) - z(0)$"}],
-  tips:["Das Integral der Zuflussrate gibt an, wie viel Wasser dazukommt.","Der Anfangsbestand muss dazugezählt werden."],
-  weg:[{t:"Zugeflossene Menge in 30 Minuten:",m:"$int[0;30] z(t) dt$"},{t:"Bestand nach 30 Minuten = Anfangsbestand + Änderung:",m:"$W(30) = 200 + int[0;30] z(t) dt$"}]}; },
- function(){ return {title:"Kosten aus den Grenzkosten",stem:"$K'$ ist die Grenzkostenfunktion eines Betriebs, $x$ die produzierte Menge in Mengeneinheiten (ME).<br>Kreuze an, was $int[10;20] K'(x) dx$ angibt.",
-  opts:[{h:"den Kostenzuwachs, wenn die Produktion von 10 ME auf 20 ME steigt",ok:1},{h:"die Gesamtkosten bei 20 ME"},{h:"die durchschnittlichen Kosten pro ME"},{h:"die Fixkosten"},{h:"$K'(20) - K'(10)$"}],
-  tips:["Hauptsatz: $int[a;b] K'(x) dx = K(b) - K(a)$."],
-  weg:[{t:"",m:"$int[10;20] K'(x) dx = K(20) - K(10)$"},{t:"Das ist die Änderung der Gesamtkosten zwischen 10 ME und 20 ME."}]}; }
+ function(){ return {title:"Geschwindigkeit aus der Beschleunigung",stem:"Ein Auto startet aus dem Stand ($v(0) = 0$). Die Funktion $a$ beschreibt seine Beschleunigung in m/s², $t$ ist die Zeit in Sekunden.<br>Kreuze an, was $int[0;5] a(t) dt$ angibt.",
+  opts:[{h:"die Geschwindigkeit des Autos nach 5 Sekunden in m/s",ok:1},{h:"den in den ersten 5 Sekunden zurückgelegten Weg in Metern"},{h:"die Beschleunigung nach 5 Sekunden"},{h:"die mittlere Beschleunigung in den ersten 5 Sekunden"},{h:"die Änderung der Beschleunigung in den ersten 5 Sekunden"}],
+  tips:["Die Beschleunigung ist die Ableitung der Geschwindigkeit: $a = v'$.","Einheiten: (m/s²) · s = m/s."],
+  weg:[{t:"Kette: $s$ ableiten gibt $v$, $v$ ableiten gibt $a$. Integrieren geht die Kette rückwärts."},{t:"",m:"$int[0;5] a(t) dt = v(5) - v(0) = v(5)$"},{t:"Weil das Auto aus dem Stand startet, ist das die Geschwindigkeit nach 5 Sekunden."}]}; },
+ function(){ return {title:"Beschleunigung aus dem Weg",stem:"Die Funktion $s$ beschreibt den Weg eines Läufers in Metern, $t$ ist die Zeit in Sekunden.<br>Kreuze jenen Ausdruck an, der die Beschleunigung zum Zeitpunkt $t = 3$ angibt.",
+  opts:[{h:"$s''(3)$",ok:1},{h:"$s'(3)$"},{h:"${s(3)/3}$"},{h:"${s(3) - s(0)/3}$"},{h:"$int[0;3] s(t) dt$"}],
+  tips:["Geschwindigkeit ist die Ableitung des Weges.","Beschleunigung ist die Ableitung der Geschwindigkeit."],
+  weg:[{t:"",m:"$v(t) = s'(t)$ und $a(t) = v'(t) = s''(t)$"},{t:"Also ist die Beschleunigung zum Zeitpunkt 3 gleich $s''(3)$. $s'(3)$ ist die Geschwindigkeit, ${s(3) - s(0)/3}$ die mittlere Geschwindigkeit."}]}; },
+ function(r){ var k=pickR(r,[2,3,4]), T=pickR(r,[4,5,6]), S=k*T*T/2; return {title:"Weg berechnen",stem:"Ein Schlitten wird gleichmäßig schneller, seine Geschwindigkeit ist $v(t) = "+k+"t$ (in m/s, $t$ in Sekunden).<br>Kreuze an, welchen Weg er in den ersten "+T+" Sekunden zurücklegt.",
+  opts:[{h:fmt(S)+" m",ok:1},{h:fmt(k*T)+" m"},{h:fmt(k*T*T)+" m"},{h:fmt(k)+" m"},{h:fmt(S/T)+" m"}],
+  tips:["Weg = Integral der Geschwindigkeit.","$int[0;"+T+"] "+k+"t dt = [{"+k+"/2}t^2]$"],
+  weg:[{t:"",m:"$s = int[0;"+T+"] "+k+"t dt = {"+k+"/2} * "+T+"^2 = "+fmt(S)+"$ m"},{t:"Im $v$-$t$-Diagramm ist das die Dreiecksfläche: ${1/2} * "+T+" * "+(k*T)+" = "+fmt(S)+"$."},{t:fmt(k*T)+" m/s ist die Geschwindigkeit am Ende, kein Weg."}],
+  wfig:{xr:[-0.4,T+1],fns:[{f:function(t){ return k*t; },from:0,lab:"v"}],areas:[{f:function(t){ return k*t; },a:0,b:T}]},
+  ggb:[{de:"v(t) = "+k+"t",en:"v(x)="+k+"x"},{de:"Integral(v, 0, "+T+")",en:"Integral(v,0,"+T+")",out:fmt(S)}]}; }
 ]},
 /* 10 · Funktionsbegriff · 2 aus 5 */
 {fmt:"mc2",g:1,sub:"Funktionen erkennen",v:[
  function(){ return {title:"Funktion oder nicht?",stem:"Kreuze die beiden Abbildungen an, die den Graphen einer Funktion $x -> y$ zeigen.",grid:true,
-  opts:[{h:mini("par"),ok:1},{h:mini("kreis")},{h:mini("wurz")},{h:mini("senk")},{h:mini("sin"),ok:1}],
+  opts:[{h:mini("par"),ok:1},{h:mini("kreis")},{h:mini("wurz")},{h:mini("senk")},{h:mini("kubik"),ok:1}],
   tips:["Bei einer Funktion gehört zu jedem $x$ genau ein $y$.","Senkrechtentest: Trifft eine senkrechte Gerade den Graphen zweimal, ist es keine Funktion."],
-  weg:[{t:"Senkrechtentest: Jede senkrechte Gerade darf den Graphen höchstens einmal schneiden."},{t:"Kreis, liegende Parabel und senkrechte Gerade fallen durch: Zu einem $x$ gibt es zwei oder unendlich viele $y$."},{t:"Parabel und Sinuskurve bestehen den Test."}]}; },
+  weg:[{t:"Senkrechtentest: Jede senkrechte Gerade darf den Graphen höchstens einmal schneiden."},{t:"Kreis, liegende Parabel und senkrechte Gerade fallen durch: Zu einem $x$ gibt es zwei oder unendlich viele $y$."},{t:"Parabel und Kurve 3. Grades bestehen den Test."}]}; },
  function(){ return {title:"Funktion oder nicht?",stem:"Kreuze die beiden Zuordnungen an, die Funktionen sind.",
   opts:[{h:"Jeder Schülerin und jedem Schüler einer Klasse wird die eigene Körpergröße zugeordnet.",ok:1},{h:"Jeder Körpergröße in einer Klasse wird eine Person mit dieser Größe zugeordnet."},{h:"Jeder positiven Zahl $x$ wird eine Zahl $y$ mit $y^2 = x$ zugeordnet."},{h:"Jeder reellen Zahl wird ihr Quadrat zugeordnet.",ok:1},{h:"Wertetabelle: $x$: 1, 2, 2, 3 und $y$: 4, 5, 6, 7"}],
   tips:["Eine Funktion ordnet jedem Element genau ein Element zu.","Achte auf Fälle, in denen ein Wert zwei Partner bekommen könnte."],
@@ -1471,20 +1501,26 @@ var SLOTS=[
   weg:[{t:"$c$ ist der Funktionswert bei $x = 0$. Größeres $c$ hebt den ganzen Graphen an."},{t:"Größeres $a$ streckt in $y$-Richtung: Der Graph wird steiler, also schmäler."}],
   wfig:{xr:[-3,3],yr:[-1,7],sx:1,sy:1,fns:[{f:function(x){ return 0.5*x*x+1; },lab:"a = 0,5",labAt:2.6},{f:function(x){ return 2*x*x+1; },lab:"a = 2",cls:"f2",labAt:1.6}]}}; }
 ]},
-/* 13 · Exponentialfunktion aufstellen · halboffen */
+/* 13 · Exponentialfunktion: Halbwertszeit, Verdopplung, Faktor · halboffen */
 {fmt:"input",g:4,sub:"Exponentialfunktion",v:[
- function(r){ var N0=pickR(r,[80,200,500,1200]), a=pickR(r,[1.04,1.08,1.15,1.25,0.85,0.92]), t=pickR(r,[2,3,4]), Nt=Math.round(N0*Math.pow(a,t)*100)/100;
-  return {title:"Wachstumsfaktor bestimmen",stem:"Ein Bestand wird durch $N(t) = N_0 * a^t$ beschrieben ($t$ in Jahren). Es gilt $N(0) = "+fmt(N0)+"$ und $N("+t+") = "+fmt(Nt)+"$.<br>Bestimme den Wachstumsfaktor $a$.",
-   fields:[{l:"a =",kind:"num",ans:a,tol:0.005}],
-   tips:["$N_0$ ist der Wert bei $t = 0$.","$"+fmt(N0)+" * a^"+t+" = "+fmt(Nt)+"$ ⇒ $a = ({"+fmt(Nt)+"/"+fmt(N0)+"})^({1/"+t+"})$"],
-   weg:[{t:"",m:"$"+fmt(N0)+" * a^"+t+" = "+fmt(Nt)+"$"},{t:"",m:"$a^"+t+" = "+fmt(Nt/N0,4)+"$ ⇒ $a = "+fmt(a,4)+"$"},{t:a>1?"Der Bestand wächst um "+fmt((a-1)*100,0)+" % pro Jahr.":"Der Bestand nimmt um "+fmt((1-a)*100,0)+" % pro Jahr ab."}],
-   ggb:[{de:"a = ("+fmt(Nt)+" / "+fmt(N0)+")^(1/"+t+")",en:"a=("+Nt+"/"+N0+")^(1/"+t+")",out:"a = "+fmt(a,2)}]}; },
- function(r){ var N0=pickR(r,[50,400,1500]), L=pickR(r,[0.12,-0.08,0.25,-0.3]), t=pickR(r,[3,5]), Nt=Math.round(N0*Math.exp(L*t)*100)/100, Lx=Math.log(Nt/N0)/t;
-  return {title:"Exponentialfunktion mit e",stem:"Ein Bestand wird durch $N(t) = N_0 * e^(λ * t)$ beschrieben ($t$ in Stunden). Es gilt $N(0) = "+fmt(N0)+"$ und $N("+t+") = "+fmt(Nt)+"$.<br>Bestimme den Parameter $λ$ auf drei Dezimalstellen.",
-   fields:[{l:"λ =",kind:"num",ans:Lx,tol:0.0015}],
-   tips:["Dividiere durch $N_0$ und logarithmiere mit $ln$.","$λ = {ln("+fmt(Nt)+" / "+fmt(N0)+")/"+t+"}$"],
-   weg:[{t:"",m:"$"+fmt(N0)+" * e^("+t+"λ) = "+fmt(Nt)+"$ ⇒ $e^("+t+"λ) = "+fmt(Nt/N0,4)+"$"},{t:"Logarithmieren:",m:"$"+t+"λ = ln("+fmt(Nt/N0,4)+")$ ⇒ $λ ≈ "+fmt(Lx,3)+"$"},{t:Lx>0?"$λ > 0$: Wachstum.":"$λ < 0$: Abnahme."}],
-   ggb:[{de:"λ = ln("+fmt(Nt)+" / "+fmt(N0)+") / "+t,en:"l=ln("+Nt+"/"+N0+")/"+t,out:"λ = "+fmt(Lx,3)}]}; }
+ function(r){ var T=pickR(r,[3,4,5,6,8]), k=pickR(r,[2,3,4]), N0=pickR(r,[320,480,640,800,960]), N=N0/Math.pow(2,k);
+  return {title:"Halbwertszeit",stem:"Ein Medikament wird im Körper exponentiell abgebaut, die Halbwertszeit beträgt "+T+" Stunden. Zu Beginn sind "+N0+" mg im Blut.<br>Berechne die Menge nach "+(k*T)+" Stunden.",
+   fields:[{l:"Menge =",kind:"num",ans:N,tol:0.01,unit:"mg"}],
+   tips:[(k*T)+" Stunden sind "+k+" Halbwertszeiten.","Nach jeder Halbwertszeit ist nur noch die Hälfte da."],
+   weg:[{t:"",m:"$"+(k*T)+" : "+T+" = "+k+"$ Halbwertszeiten"},{t:"",m:"$"+N0+" * ({1/2})^"+k+" = {"+N0+"/"+Math.pow(2,k)+"} = "+fmt(N)+"$ mg"},{t:"Schrittweise: "+[0,1,2,3,4].slice(0,k+1).map(function(i){ return fmt(N0/Math.pow(2,i)); }).join(" → ")+" mg."}],
+   ggb:[{de:"N(t) = "+N0+" * 0.5^(t / "+T+")",en:"N(x)="+N0+"*0.5^(x/"+T+")"},{de:"N("+(k*T)+")",en:"N("+(k*T)+")",out:fmt(N)}]}; },
+ function(r){ var d=pickR(r,[15,20,30,40]), k=pickR(r,[2,3,4]), N0=pickR(r,[150,250,500]), N=N0*Math.pow(2,k);
+  return {title:"Verdopplungszeit",stem:"Eine Bakterienkultur verdoppelt sich alle "+d+" Minuten. Zu Beginn sind es "+N0+" Bakterien.<br>Berechne, nach wie vielen Minuten es "+N+" Bakterien sind.",
+   fields:[{l:"t =",kind:"num",ans:k*d,tol:0.01,unit:"min"}],
+   tips:["Wie oft muss sich "+N0+" verdoppeln, um "+N+" zu erreichen?","$"+N+" : "+N0+" = "+Math.pow(2,k)+" = 2^"+k+"$"],
+   weg:[{t:"",m:"$"+N+" : "+N0+" = "+Math.pow(2,k)+" = 2^"+k+"$, also "+k+" Verdopplungen"},{t:"",m:"$t = "+k+" * "+d+" = "+(k*d)+"$ min"},{t:"Schrittweise: "+[0,1,2,3,4].slice(0,k+1).map(function(i){ return N0*Math.pow(2,i); }).join(" → ")+"."}],
+   ggb:[{de:"N(t) = "+N0+" * 2^(t / "+d+")",en:"N(x)="+N0+"*2^(x/"+d+")"},{de:"Löse(N(t) = "+N+")",en:"NSolve(N(x)="+N+")",out:"t = "+(k*d)}]}; },
+ function(r){ var p=pickR(r,[2,3,4,5,8]), N0=pickR(r,[1000,2000,5000]), t=pickR(r,[5,10]), a=1+p/100, N=N0*Math.pow(a,t);
+  return {title:"Wachstumsfaktor",stem:"Ein Guthaben von "+N0+" € wird mit "+p+" % pro Jahr verzinst. Es gilt $K(t) = "+N0+" * a^t$ ($t$ in Jahren).<br>Gib den Wachstumsfaktor $a$ an und berechne das Guthaben nach "+t+" Jahren.",
+   fields:[{l:"a =",kind:"num",ans:a,tol:0.0001},{l:"K("+t+") =",kind:"num",ans:N,tol:0.6,unit:"€"}],
+   tips:["Zunahme um "+p+" % heißt: 100 % + "+p+" % = "+(100+p)+" %.","$K("+t+") = "+N0+" * "+fmt(a,2)+"^"+t+"$"],
+   weg:[{t:"",m:"$a = 1 + {"+p+"/100} = "+fmt(a,2)+"$"},{t:"",m:"$K("+t+") = "+N0+" * "+fmt(a,2)+"^"+t+" ≈ "+fmt(N,2)+"$ €"}],
+   ggb:[{de:"K(t) = "+N0+" * "+fmt(a,2)+"^t",en:"K(x)="+N0+"*"+a+"^x"},{de:"K("+t+")",en:"K("+t+")",out:fmt(N,2)}]}; }
 ]},
 /* 14 · Polynomfunktion · 2 aus 5 */
 {fmt:"mc2",g:5,sub:"Polynomfunktionen",v:[
@@ -1502,7 +1538,14 @@ var SLOTS=[
  function(){ return {title:"Polynomfunktion 4. Grades",stem:"$f$ ist eine Polynomfunktion 4. Grades. Kreuze die beiden Aussagen an, die für jede solche Funktion zutreffen.",
   opts:[{h:"$f$ hat höchstens drei lokale Extremstellen.",ok:1},{h:"$f$ hat mindestens eine lokale Extremstelle.",ok:1},{h:"$f$ hat genau zwei Wendestellen."},{h:"$f$ hat mindestens eine Nullstelle."},{h:"$f'$ ist eine Polynomfunktion 2. Grades."}],
   tips:["$f'$ hat Grad 3. Wie viele Nullstellen kann $f'$ haben, wie viele muss es haben?","Gegenbeispiele: $x^4$ und $x^4 + 1$."],
-  weg:[{t:"$f'$ hat Grad 3: höchstens drei Nullstellen, also höchstens drei Extremstellen."},{t:"Ein Polynom ungeraden Grades hat immer eine Nullstelle mit Vorzeichenwechsel: $f'$ wechselt mindestens einmal das Vorzeichen, $f$ hat mindestens eine Extremstelle."},{t:"$x^4$ hat keine Wendestelle, $x^4 + 1$ keine Nullstelle. $f'$ hat Grad 3."}]}; }
+  weg:[{t:"$f'$ hat Grad 3: höchstens drei Nullstellen, also höchstens drei Extremstellen."},{t:"Ein Polynom ungeraden Grades hat immer eine Nullstelle mit Vorzeichenwechsel: $f'$ wechselt mindestens einmal das Vorzeichen, $f$ hat mindestens eine Extremstelle."},{t:"$x^4$ hat keine Wendestelle, $x^4 + 1$ keine Nullstelle. $f'$ hat Grad 3."}]}; },
+ function(){ var d=function(x){ return x*x-1; }; return {title:"Vom Graphen von f′ auf f schließen",stem:"Die Abbildung zeigt den Graphen der <b>Ableitungsfunktion</b> $f'$ einer Polynomfunktion $f$.<br>Kreuze die beiden Aussagen über $f$ an, die sicher zutreffen.",
+  fig:{xr:[-2.4,2.4],yr:[-1.8,3.6],sx:1,sy:1,fns:[{f:d,lab:"f′",labAt:2.05,dx:6}]},
+  opts:[{h:"$f$ hat an der Stelle $x = -1$ ein lokales Maximum.",ok:1},{h:"$f$ hat an der Stelle $x = 0$ eine Wendestelle.",ok:1},{h:"$f$ hat an der Stelle $x = 1$ ein lokales Maximum."},{h:"$f$ ist im Intervall $[-1; 1]$ streng monoton steigend."},{h:"$f$ hat an den Stellen $-1$ und 1 Nullstellen."}],
+  tips:["Lies die Abbildung als Steigung von $f$: Wo ist $f' > 0$, wo $f' < 0$?","NEW-Regel: Nullstellen von $f'$ sind Extremstellen von $f$, die Extremstelle von $f'$ ist eine Wendestelle von $f$."],
+  weg:[{t:NEWTAB},{t:"Bei $x = -1$ wechselt $f'$ von + nach −: $f$ steigt und fällt dann, also lokales Maximum. Bei $x = 1$ von − nach +: lokales Minimum."},{t:"Bei $x = 0$ hat $f'$ ihren Tiefpunkt: Wendestelle von $f$."},{t:"In $(-1; 1)$ ist $f' < 0$, $f$ ist dort fallend. Über die Nullstellen von $f$ verrät $f'$ nichts."}],
+  wfig:{xr:[-2.4,2.4],yr:[-1.8,3.6],sx:1,sy:1,fns:[{f:d,lab:"f′",labAt:2.05,dx:6},{f:function(x){ return x*x*x/3-x+1; },cls:"f3",dash:1,lab:"ein mögliches f",labAt:-2.2,dy:-6}],pts:[{x:-1,y:0,lab:"−1",dy:18},{x:1,y:0,lab:"1",dy:18},{x:0,y:-1,lab:"(0 | −1)",dx:8,dy:20}]},
+  ggb:[{de:"a(x) = x^2 - 1",en:"a(x)=x^2-1"},{de:"f(x) = Integral(a)",en:"f(x)=Integral(a)",out:"f(x) = x³/3 − x"},{de:"Extremum(f)",en:"Extremum(f)",out:"(−1 | 0,67), (1 | −0,67)"},{de:"Wendepunkt(f)",en:"InflectionPoint(f)",out:"(0 | 0)"}]}; }
 ]},
 /* 15 · Änderungsmaße · Zuordnung 2 zu 4 */
 {fmt:"zuord",g:6,sub:"Änderungsmaße",v:[
@@ -1544,54 +1587,92 @@ var SLOTS=[
 ];
 
 /* ══════════ Teil 2 · vier Aufgaben, je 8 Punkte ══════════
-   Gruppe A (Integral im Kontext / Polynom): T2-1, T2-2. Gruppe B (Exponential / Quadratisch): T2-3, T2-4.
+   Gruppe A (Physik: Weg, Geschwindigkeit, Beschleunigung): T2-1, T2-5. Gruppe B (Polynom, Exponential, Quadratisch): T2-2, T2-3, T2-4.
    Teilaufgabe: fields (Rechnung, alles oder nichts) und/oder offen (Selbstkontrolle mit Kriterien). */
 var T2=[
-/* ── A1 · Speicherteich ── */
-(function(){ var r=function(t){ return -0.5*t*t+5*t-8; }, R=function(t){ return -t*t*t/6+2.5*t*t-8*t; }, V=function(t){ return 500+R(t); };
-return {id:"T2-1",grp:0,g:0,title:"Der Speicherteich",sub:"Integral im Kontext",
- angabe:"<p>Ein Speicherteich für eine Beschneiungsanlage wird über einen Bach gespeist und gleichzeitig über eine Pumpe entleert. Die momentane Änderungsrate der Wassermenge im Teich wird für $0 <= t <= 10$ durch</p><p class='pc'>$r(t) = -0,5t^2 + 5t - 8$</p><p>beschrieben ($t$ in Stunden, $r(t)$ in Kubikmetern pro Stunde). Zum Zeitpunkt $t = 0$ sind 500 m³ Wasser im Teich.</p>",
- fig:{xr:[-0.6,10.8],yr:[-9,6],sx:1,sy:2,xl:"t",yl:"r(t)",fns:[{f:r,lab:"r",labAt:9.2}]},
+/* ── A1 · Straßenbahn ── */
+(function(){ var v=function(t){ return -0.15*t*t+3*t; }, a=function(t){ return -0.3*t+3; }, s=function(t){ return -0.05*t*t*t+1.5*t*t; };
+return {id:"T2-1",grp:0,g:0,title:"Die Straßenbahn",sub:"Weg, Geschwindigkeit, Beschleunigung",
+ angabe:"<p>Eine Straßenbahn fährt von einer Haltestelle zur nächsten. Ihre Geschwindigkeit wird für $0 <= t <= 20$ durch</p><p class='pc'>$v(t) = -0,15t^2 + 3t$</p><p>beschrieben ($t$ in Sekunden, $v(t)$ in Metern pro Sekunde). Bei $t = 0$ und bei $t = 20$ steht die Straßenbahn.</p>",
+ fig:{xr:[-0.8,21.5],yr:[-1.5,17],sx:2,sy:2,gx:1,gy:1,xl:"t",yl:"v(t)",fns:[{f:v,from:0,to:20,lab:"v",labAt:17,dx:6}]},
  parts:[
- {L:"a",pts:1,q:"Gib das Zeitintervall an, in dem die Wassermenge im Teich zunimmt.",
-  fields:[{l:"von t =",kind:"num",ans:2,tol:0.01,unit:"h"},{l:"bis t =",kind:"num",ans:8,tol:0.01,unit:"h"}],
-  tips:["Die Wassermenge nimmt zu, solange die Änderungsrate positiv ist.","Löse $r(t) = 0$: $t^2 - 10t + 16 = 0$."],
-  weg:[{t:"Nullstellen der Änderungsrate:",m:"$-0,5t^2 + 5t - 8 = 0$ ⇔ $t^2 - 10t + 16 = 0$ ⇔ $t = 2$ oder $t = 8$"},{t:"Dazwischen liegt der Graph über der Achse, also $r(t) > 0$: Die Wassermenge nimmt im Intervall $(2; 8)$ zu."}],
-  wfig:{xr:[-0.6,10.8],yr:[-9,6],sy:2,xl:"t",fns:[{f:r,lab:"r",labAt:9.2}],areas:[{f:r,a:2,b:8,cls:"a1"}],pts:[{x:2,y:0,lab:"2",dy:18},{x:8,y:0,lab:"8",dy:18}]},
-  ggb:[{de:"r(x) = -0.5x^2 + 5x - 8"},{de:"Nullstelle(r)",en:"Root(r)",out:"(2 | 0), (8 | 0)"}]},
- {L:"b",pts:2,q:"Berechne die Wassermenge im Teich zum Zeitpunkt $t = 10$.",
-  fields:[{l:"V(10) =",kind:"num",ans:V(10),tol:0.02,unit:"m³"}],
-  tips:["Bestand am Ende = Bestand am Anfang + Integral der Änderungsrate.","$V(10) = 500 + int[0;10] r(t) dt$"],
-  weg:[{t:"Stammfunktion der Änderungsrate:",m:"$R(t) = -{1/6}t^3 + 2,5t^2 - 8t$"},{t:"Änderung in den ersten 10 Stunden:",m:"$int[0;10] r(t) dt = R(10) - R(0) = -166,67 + 250 - 80 ≈ 3,33$"},{t:"",m:"$V(10) = 500 + 3,33 = 503,33$ m³"}],
-  ggb:[{de:"r(x) = -0.5x^2 + 5x - 8"},{de:"500 + Integral(r, 0, 10)",en:"500+Integral(r,0,10)",out:"503,33"}]},
- {L:"c",pts:1,q:"Bestimme den Zeitpunkt, zu dem am wenigsten Wasser im Teich ist, und diese Wassermenge.",
-  fields:[{l:"t =",kind:"num",ans:2,tol:0.01,unit:"h"},{l:"V =",kind:"num",ans:V(2),tol:0.02,unit:"m³"}],
-  tips:["Bis $t = 2$ nimmt die Wassermenge ab, danach zu.","$V(2) = 500 + int[0;2] r(t) dt$"],
-  weg:[{t:"Für $0 <= t < 2$ ist $r(t) < 0$, die Menge sinkt. Ab $t = 2$ steigt sie bis $t = 8$, danach sinkt sie wieder, bleibt aber über dem Wert bei $t = 2$ (siehe b)."},{t:"",m:"$V(2) = 500 + R(2) = 500 - {4/3} + 10 - 16 ≈ 492,67$ m³"}],
-  ggb:[{de:"V(x) = 500 + Integral(r, 0, x)",en:"V(x)=500+Integral(r,0,x)",out:"V(x) = −x³/6 + 2,5x² − 8x + 500"},{de:"Extremum(V, 0, 10)",en:"Extremum(V,0,10)",out:"(2 | 492,67), (8 | 510,67)"}]},
- {L:"d",pts:2,q:"Berechne $int[2;8] r(t) dt$ und deute den Wert im Sachzusammenhang.",
-  fields:[{l:"Wert =",kind:"num",ans:18,tol:0.02,p:1}],
-  offen:{model:"Zwischen der 2. und der 8. Stunde nimmt die Wassermenge im Teich um 18 m³ zu.",crit:[{t:"Ich habe gedeutet: Es geht um die <b>Zunahme</b> (Änderung) der Wassermenge, nicht um die Wassermenge selbst.",p:0.5},{t:"Zeitraum (von $t = 2$ bis $t = 8$) und Einheit m³ stehen in meiner Deutung.",p:0.5}]},
-  tips:["$R(8) - R(2)$ mit der Stammfunktion aus b).","Das Integral einer Änderungsrate ist eine Änderung des Bestands."],
-  weg:[{t:"",m:"$int[2;8] r(t) dt = R(8) - R(2) = {32/3} - (-{22/3}) = 18$"},{t:"Deutung: Im Zeitraum von $t = 2$ bis $t = 8$ Stunden nimmt die Wassermenge um 18 m³ zu."}],
-  wfig:{xr:[-0.6,10.8],yr:[-9,6],sy:2,xl:"t",fns:[{f:r,lab:"r",labAt:9.2}],areas:[{f:r,a:2,b:8,cls:"a1"}]},
-  ggb:[{de:"Integral(r, 2, 8)",en:"Integral(r,2,8)",out:"18"}]},
- {L:"e",pts:1,q:"Stelle eine Funktion $V$ auf, die die Wassermenge im Teich zum Zeitpunkt $t$ angibt.",
-  fields:[{l:"V(t) =",kind:"term",v:"t",ans:"500-t^3/6+2.5t^2-8t",show:"-{1/6}t^3 + 2,5t^2 - 8t + 500",wide:1}],
-  tips:["$V$ ist eine Stammfunktion von $r$.","Die Konstante bestimmst du aus $V(0) = 500$."],
-  weg:[{t:"",m:"$V(t) = int[] r(t) dt = -{1/6}t^3 + 2,5t^2 - 8t + c$"},{t:"Aus $V(0) = 500$ folgt $c = 500$:",m:"$V(t) = -{1/6}t^3 + 2,5t^2 - 8t + 500$"}],
-  ggb:[{de:"V(x) = Integral(r) + 500",en:"V(x)=Integral(r)+500",out:"V(x) = −x³/6 + 2,5x² − 8x + 500"}]},
- {L:"f",pts:1,q:"Ermittle die größte Wassermenge im Zeitraum $0 <= t <= 10$.",
-  fields:[{l:"V<sub>max</sub> =",kind:"num",ans:V(8),tol:0.02,unit:"m³"}],
-  tips:["Kandidaten: die Randstellen 0 und 10 und die Stelle, an der $r$ das Vorzeichen von + nach − wechselt.","Vergleiche $V(0)$, $V(8)$ und $V(10)$."],
-  weg:[{t:"Bei $t = 8$ wechselt $r$ von + nach −: lokales Maximum.",m:"$V(8) = 500 + R(8) ≈ 510,67$"},{t:"Randwerte: $V(0) = 500$, $V(10) ≈ 503,33$. Das größte ist $V(8) ≈ 510,67$ m³."}],
-  wfig:{xr:[-0.6,10.8],yr:[488,514],sx:1,sy:5,gy:2.5,xl:"t",yl:"V(t)",fns:[{f:V,lab:"V",labAt:9.6}],pts:[{x:2,y:V(2),lab:"(2 | 492,67)",dy:20},{x:8,y:V(8),lab:"(8 | 510,67)",dx:-40,dy:-12}]},
-  ggb:[{de:"V(x) = Integral(r) + 500",en:"V(x)=Integral(r)+500"},{de:"Extremum(V, 0, 10)",en:"Extremum(V,0,10)",out:"(2 | 492,67), (8 | 510,67)"},{de:"V(10)",en:"V(10)",out:"503,33"}]}
+ {L:"a",pts:2,q:"Berechne den Zeitpunkt, zu dem die Straßenbahn am schnellsten ist, und diese Höchstgeschwindigkeit.",
+  fields:[{l:"t =",kind:"num",ans:10,tol:0.01,unit:"s",p:1},{l:"v<sub>max</sub> =",kind:"num",ans:15,tol:0.01,unit:"m/s",p:1}],
+  tips:["Die größte Geschwindigkeit liegt dort, wo $v'(t) = 0$ ist.","$v'(t) = -0,3t + 3$"],
+  weg:[{t:"",m:"$v'(t) = -0,3t + 3 = 0$ ⇒ $t = 10$ s"},{t:"",m:"$v(10) = -15 + 30 = 15$ m/s (das sind 54 km/h)"}],
+  ggb:[{de:"v(x) = -0.15x^2 + 3x"},{de:"Extremum(v)",en:"Extremum(v)",out:"(10 | 15)"}]},
+ {L:"b",pts:1,q:"Berechne die Beschleunigung der Straßenbahn zum Zeitpunkt $t = 4$.",
+  fields:[{l:"a(4) =",kind:"num",ans:a(4),tol:0.01,unit:"m/s²"}],
+  tips:["Die Beschleunigung ist die Ableitung der Geschwindigkeit: $a(t) = v'(t)$."],
+  weg:[{t:"",m:"$a(t) = v'(t) = -0,3t + 3$"},{t:"",m:"$a(4) = -1,2 + 3 = 1,8$ m/s²"}],
+  ggb:[{de:"v'(4)",en:"v'(4)",out:"1,8"}]},
+ {L:"c",pts:2,q:"Berechne die Länge der Strecke zwischen den beiden Haltestellen.",
+  fields:[{l:"Weg =",kind:"num",ans:200,tol:0.05,unit:"m"}],
+  tips:["Der Weg ist das Integral der Geschwindigkeit: $int[0;20] v(t) dt$.","Stammfunktion: $-0,05t^3 + 1,5t^2$"],
+  weg:[{t:"",m:"$int[0;20](-0,15t^2 + 3t) dt = [-0,05t^3 + 1,5t^2]$"},{t:"",m:"$= -400 + 600 = 200$ m"},{t:"Im $v$-$t$-Diagramm ist der Weg die Fläche unter dem Graphen."}],
+  wfig:{xr:[-0.8,21.5],yr:[-1.5,17],sx:2,sy:2,gx:1,gy:1,xl:"t",fns:[{f:v,from:0,to:20,lab:"v",labAt:17,dx:6}],areas:[{f:v,a:0,b:20,cls:"a1"}]},
+  ggb:[{de:"Integral(v, 0, 20)",en:"Integral(v,0,20)",out:"200"}]},
+ {L:"d",pts:1,q:"Stelle die Weg-Zeit-Funktion $s$ auf. Es gilt $s(0) = 0$.",
+  fields:[{l:"s(t) =",kind:"term",v:"t",ans:"-0.05t^3+1.5t^2",show:"-0,05t^3 + 1,5t^2",wide:1}],
+  tips:["$s$ ist eine Stammfunktion von $v$: Ableiten rückwärts.","Wegen $s(0) = 0$ ist die Konstante 0."],
+  weg:[{t:"",m:"$s(t) = int[] v(t) dt = -0,05t^3 + 1,5t^2 + c$"},{t:"Aus $s(0) = 0$ folgt $c = 0$.",m:"$s(t) = -0,05t^3 + 1,5t^2$"}],
+  ggb:[{de:"s(x) = Integral(v)",en:"s(x)=Integral(v)",out:"s(x) = −0,05x³ + 1,5x²"}]},
+ {L:"e",pts:1,q:"Berechne die mittlere Geschwindigkeit der Straßenbahn zwischen den beiden Haltestellen.",
+  fields:[{l:"v̄ =",kind:"num",ans:10,tol:0.01,unit:"m/s"}],
+  tips:["Mittlere Geschwindigkeit = Weg : Zeit."],
+  weg:[{t:"",m:"$v̄ = {200 m/20 s} = 10$ m/s"},{t:"Das ist der Differenzenquotient von $s$ im Intervall $[0; 20]$."}],
+  ggb:[{de:"Integral(v, 0, 20) / 20",en:"Integral(v,0,20)/20",out:"10"}]},
+ {L:"f",pts:1,q:"Begründe mithilfe der Beschleunigung, in welchem Zeitraum die Straßenbahn bremst.",
+  offen:{model:"Die Straßenbahn bremst, wenn die Beschleunigung negativ ist: $a(t) = -0,3t + 3 < 0$ für $t > 10$. Sie bremst also von $t = 10$ bis $t = 20$.",crit:[{t:"Ich habe gesagt: Bremsen heißt $a(t) < 0$ (die Geschwindigkeit nimmt ab).",p:0.5},{t:"Ich habe den Zeitraum von 10 bis 20 Sekunden angegeben.",p:0.5}]},
+  tips:["Bremsen heißt: Die Geschwindigkeit nimmt ab.","Wann ist $a(t) = -0,3t + 3$ negativ?"],
+  weg:[{t:"",m:"$a(t) < 0$ ⇔ $-0,3t + 3 < 0$ ⇔ $t > 10$"},{t:"Von $t = 10$ bis $t = 20$ nimmt die Geschwindigkeit ab, die Straßenbahn bremst."}],
+  wfig:{xr:[-0.8,21.5],yr:[-4,4],sx:2,sy:1,gx:1,gy:0.5,xl:"t",yl:"a(t)",fns:[{f:a,from:0,to:20,lab:"a",labAt:18,dy:-8}],areas:[{f:a,a:10,b:20,cls:"a2"}]},
+  ggb:[{de:"a(x) = Ableitung(v)",en:"a(x)=Derivative(v)",out:"a(x) = −0,3x + 3"},{de:"Löse(a(x) < 0)",en:"Solve(a(x)<0)",out:"x > 10"}]}
+ ]}; })(),
+
+/* ── A2 · Senkrechter Wurf ── */
+(function(){ var v=function(t){ return 20-10*t; }, h=function(t){ return 20*t-5*t*t; };
+return {id:"T2-5",grp:0,g:0,title:"Der Wurf nach oben",sub:"Beschleunigung, Geschwindigkeit, Höhe",
+ angabe:"<p>Ein Ball wird vom Boden aus mit einer Anfangsgeschwindigkeit von 20 m/s senkrecht nach oben geworfen. Er wird durch die Erdanziehung gleichmäßig gebremst, seine Beschleunigung ist</p><p class='pc'>$a(t) = -10$</p><p>($t$ in Sekunden, $a$ in m/s², gerundeter Wert; der Luftwiderstand wird nicht berücksichtigt). $v(t)$ ist die Geschwindigkeit in m/s, $h(t)$ die Höhe in Metern.</p>",
+ parts:[
+ {L:"a",pts:1,q:"Stelle die Geschwindigkeit-Zeit-Funktion $v$ auf.",
+  fields:[{l:"v(t) =",kind:"term",v:"t",ans:"20-10t",show:"20 - 10t",wide:1}],
+  tips:["$v$ ist eine Stammfunktion von $a$.","Die Konstante ist die Anfangsgeschwindigkeit $v(0) = 20$."],
+  weg:[{t:"",m:"$v(t) = int[] -10 dt = -10t + c$"},{t:"Aus $v(0) = 20$:",m:"$v(t) = 20 - 10t$"}],
+  ggb:[{de:"v(x) = 20 - 10x"}]},
+ {L:"b",pts:1,q:"Berechne, nach wie vielen Sekunden der Ball den höchsten Punkt erreicht.",
+  fields:[{l:"t =",kind:"num",ans:2,tol:0.01,unit:"s"}],
+  tips:["Im höchsten Punkt ist der Ball kurz in Ruhe."],
+  weg:[{t:"Im höchsten Punkt ist $v(t) = 0$:",m:"$20 - 10t = 0$ ⇒ $t = 2$ s"}],
+  ggb:[{de:"Nullstelle(v)",en:"Root(v)",out:"(2 | 0)"}]},
+ {L:"c",pts:2,q:"Berechne die größte Höhe, die der Ball erreicht.",
+  fields:[{l:"h<sub>max</sub> =",kind:"num",ans:20,tol:0.01,unit:"m"}],
+  tips:["Der Weg nach oben ist das Integral der Geschwindigkeit von 0 bis 2.","$int[0;2](20 - 10t) dt$"],
+  weg:[{t:"",m:"$int[0;2](20 - 10t) dt = [20t - 5t^2] = 40 - 20 = 20$ m"},{t:"Im $v$-$t$-Diagramm: Dreieck mit Grundlinie 2 und Höhe 20, Fläche 20."}],
+  wfig:{xr:[-0.3,4.6],yr:[-22,24],sx:1,sy:5,gx:0.5,gy:2.5,xl:"t",fns:[{f:v,from:0,to:4,lab:"v",labAt:3.5,dx:8}],areas:[{f:v,a:0,b:2,cls:"a1"}]},
+  ggb:[{de:"Integral(v, 0, 2)",en:"Integral(v,0,2)",out:"20"}]},
+ {L:"d",pts:1,q:"Stelle die Höhe-Zeit-Funktion $h$ auf. Es gilt $h(0) = 0$.",
+  fields:[{l:"h(t) =",kind:"term",v:"t",ans:"20t-5t^2",show:"20t - 5t^2",wide:1}],
+  tips:["$h$ ist eine Stammfunktion von $v$."],
+  weg:[{t:"",m:"$h(t) = int[](20 - 10t) dt = 20t - 5t^2 + c$, mit $h(0) = 0$ ist $c = 0$"},{t:"Probe: $h'(t) = 20 - 10t = v(t)$ und $h''(t) = -10 = a(t)$."}],
+  ggb:[{de:"h(x) = Integral(v)",en:"h(x)=Integral(v)",out:"h(x) = −5x² + 20x"}]},
+ {L:"e",pts:1,q:"Berechne, nach wie vielen Sekunden der Ball wieder am Boden landet.",
+  fields:[{l:"t =",kind:"num",ans:4,tol:0.01,unit:"s"}],
+  tips:["Am Boden ist $h(t) = 0$.","$20t - 5t^2 = 5t(4 - t)$"],
+  weg:[{t:"",m:"$5t(4 - t) = 0$ ⇒ $t = 0$ oder $t = 4$"},{t:"Nach 4 Sekunden landet der Ball."}],
+  wfig:{xr:[-0.3,4.6],yr:[-2,24],sx:1,sy:5,gx:0.5,gy:2.5,xl:"t",yl:"h(t)",fns:[{f:h,from:0,to:4,lab:"h",labAt:3.4,dx:8}],pts:[{x:2,y:20,lab:"(2 | 20)",dy:-12},{x:4,y:0,lab:"4",dy:18}]},
+  ggb:[{de:"Nullstelle(h)",en:"Root(h)",out:"(0 | 0), (4 | 0)"}]},
+ {L:"f",pts:2,q:"Es gilt $int[0;4] v(t) dt = 0$. Deute diesen Wert im Sachzusammenhang und gib an, welchen Weg der Ball insgesamt zurücklegt.",
+  offen:{model:"Das Integral gibt die Höhenänderung an: Nach 4 Sekunden ist der Ball wieder in derselben Höhe wie am Anfang (20 m hinauf, 20 m hinunter). Zurückgelegt hat er insgesamt 20 m + 20 m = 40 m.",crit:[{t:"Ich habe gedeutet: Der Ball ist nach 4 s wieder in der Anfangshöhe (die Höhenänderung ist 0).",p:1},{t:"Ich habe als Gesamtweg 40 m angegeben (die Flächen oberhalb und unterhalb der Achse addiert).",p:1}]},
+  tips:["Bis $t = 2$ ist $v > 0$, danach $v < 0$. Was bedeuten die beiden Flächen?","Das Integral ist eine Bilanz, der Weg zählt beide Teile positiv."],
+  weg:[{t:"",m:"$int[0;2] v(t) dt = 20$ und $int[2;4] v(t) dt = -20$"},{t:"Bilanz $20 - 20 = 0$: keine Höhenänderung, der Ball ist wieder am Boden."},{t:"Weg: $20 + |-20| = 40$ m."}],
+  wfig:{xr:[-0.3,4.6],yr:[-22,24],sx:1,sy:5,gx:0.5,gy:2.5,xl:"t",fns:[{f:v,from:0,to:4,lab:"v",labAt:3.5,dx:8}],areas:[{f:v,a:0,b:2,cls:"a1"},{f:v,a:2,b:4,cls:"a2"}]},
+  ggb:[{de:"Integral(v, 0, 4)",en:"Integral(v,0,4)",out:"0"},{de:"Integral(abs(v), 0, 4)",en:"Integral(abs(v),0,4)",out:"40"}]}
  ]}; })(),
 
 /* ── A2 · Rodelhügel ── */
 (function(){ var f=function(x){ return -0.125*x*x*x+0.75*x*x; }, g=function(x){ return x; };
-return {id:"T2-2",grp:0,g:5,title:"Der Rodelhügel",sub:"Polynomfunktion aufstellen, Fläche",
+return {id:"T2-2",grp:1,g:5,title:"Der Rodelhügel",sub:"Polynomfunktion aufstellen, Fläche",
  angabe:"<p>Das Profil eines Rodelhügels wird durch den Graphen einer Polynomfunktion $f$ dritten Grades beschrieben ($x$ und $f(x)$ in Metern). Das Profil beginnt im Ursprung mit waagrechter Tangente, der Gipfel liegt im Punkt $H(4 | 4)$.</p>",
  fig:{xr:[-0.5,7],yr:[-0.6,5.4],sx:1,sy:1,fns:[{f:f,from:0,to:6,lab:"f",labAt:5.2}],pts:[{x:4,y:4,lab:"H(4 | 4)",dy:-12}]},
  parts:[
@@ -1626,43 +1707,42 @@ return {id:"T2-2",grp:0,g:5,title:"Der Rodelhügel",sub:"Polynomfunktion aufstel
  ]}; })(),
 
 /* ── B1 · Koffein ── */
-(function(){ var K=function(t){ return 120*Math.exp(-0.14*t); };
-return {id:"T2-3",grp:1,g:4,title:"Koffein im Blut",sub:"Exponentialfunktion, Mittelwert, Ableitung",
- angabe:"<p>Nach dem Trinken einer Tasse Kaffee befinden sich 120 mg Koffein im Blut. Die Koffeinmenge nimmt danach exponentiell ab und wird durch</p><p class='pc'>$K(t) = 120 * e^(-0,14t)$</p><p>beschrieben ($t$ in Stunden ab dem Trinken, $K(t)$ in Milligramm).</p>",
- fig:{xr:[-0.6,16.5],yr:[-8,135],sx:2,sy:20,gx:1,gy:10,xl:"t",yl:"K(t)",fns:[{f:K,from:0,lab:"K",labAt:14}]},
+(function(){ var K=function(t){ return 120*Math.pow(0.5,t/5); }, q=Math.pow(0.5,0.2);
+return {id:"T2-3",grp:1,g:4,title:"Koffein im Blut",sub:"Exponentialfunktion, Halbwertszeit, Änderungsrate",
+ angabe:"<p>Nach dem Trinken einer Tasse Kaffee befinden sich 120 mg Koffein im Blut. Die Koffeinmenge nimmt danach exponentiell ab, die Halbwertszeit beträgt 5 Stunden. Es gilt</p><p class='pc'>$K(t) = 120 * 0,5^({t/5})$</p><p>($t$ in Stunden ab dem Trinken, $K(t)$ in Milligramm).</p>",
+ fig:{xr:[-0.6,21],yr:[-8,135],sx:5,sy:20,gx:1,gy:10,xl:"t",yl:"K(t)",fns:[{f:K,from:0,lab:"K",labAt:19}],pts:[{x:0,y:120},{x:5,y:60},{x:10,y:30},{x:15,y:15}]},
  parts:[
- {L:"a",pts:1,q:"Berechne die Halbwertszeit.",
-  fields:[{l:"T<sub>½</sub> =",kind:"num",ans:Math.log(2)/0.14,tol:0.02,unit:"h"}],
-  tips:["Gesucht ist $t$ mit $e^(-0,14t) = 0,5$.","Logarithmieren: $-0,14t = ln(0,5)$."],
-  weg:[{t:"",m:"$120 * e^(-0,14t) = 60$ ⇔ $e^(-0,14t) = 0,5$"},{t:"",m:"$t = {ln(0,5)/-0,14} = {ln(2)/0,14} ≈ 4,95$ h"}],
-  ggb:[{de:"K(x) = 120 * exp(-0.14x)"},{de:"Löse(K(x) = 60)",en:"NSolve(K(x)=60)",out:"x = 4,95"}]},
- {L:"b",pts:1,q:"Deute den Wert $-0,14$ im Sachzusammenhang. Gib dazu an, um wie viel Prozent die Koffeinmenge pro Stunde abnimmt.",
-  offen:{model:"Der Faktor pro Stunde ist $e^(-0,14) ≈ 0,869$. Die Koffeinmenge nimmt also pro Stunde um rund 13 % ab. (Nicht: um 14 %.)",crit:[{t:"Ich habe den Faktor $e^(-0,14) ≈ 0,87$ verwendet und eine Abnahme von etwa 13 % pro Stunde angegeben.",p:0.5},{t:"Ich habe erkannt: Das negative Vorzeichen bedeutet Abnahme, und −0,14 ist nicht direkt die Prozentzahl.",p:0.5}]},
-  tips:["Berechne $K(t + 1) : K(t)$.","$e^(-0,14) ≈ 0,8694$"],
-  weg:[{t:"Faktor pro Stunde:",m:"${K(t + 1)/K(t)} = e^(-0,14) ≈ 0,8694$"},{t:"Pro Stunde bleiben etwa 86,9 % übrig, die Menge nimmt also um rund 13,1 % ab. Die Zahl $-0,14$ ist die stetige Abnahmerate, nicht der Prozentsatz."}],
-  ggb:[{de:"exp(-0.14)",en:"exp(-0.14)",out:"0,87"}]},
- {L:"c",pts:2,q:"Berechne die mittlere Koffeinmenge im Blut während der ersten 8 Stunden.",
-  fields:[{l:"K̄ =",kind:"num",ans:(120/0.14)*(1-Math.exp(-1.12))/8,tol:0.05,unit:"mg"}],
-  tips:["Mittelwert einer Funktion: ${1/b - a} * int[a;b] K(t) dt$","Eine Stammfunktion von $e^(-0,14t)$ ist ${1/-0,14} * e^(-0,14t)$."],
-  weg:[{t:"",m:"$K̄ = {1/8} * int[0;8] 120 * e^(-0,14t) dt$"},{t:"",m:"$int[0;8] 120e^(-0,14t) dt = {120/0,14} * (1 - e^(-1,12)) ≈ 577,47$"},{t:"",m:"$K̄ ≈ {577,47/8} ≈ 72,18$ mg"}],
-  wfig:{xr:[-0.6,16.5],yr:[-8,135],sx:2,sy:20,gx:1,gy:10,xl:"t",fns:[{f:K,from:0,lab:"K",labAt:14},{f:function(){ return 72.18; },from:0,to:8,cls:"f2",dash:1,lab:"Mittelwert 72,18",labAt:8.3,dy:4}],areas:[{f:K,a:0,b:8,cls:"a1"}]},
-  ggb:[{de:"Integral(K, 0, 8) / 8",en:"Integral(K,0,8)/8",out:"72,18"}]},
- {L:"d",pts:1,q:"Berechne $K'(2)$ und gib die Einheit an.",
-  fields:[{l:"K′(2) =",kind:"num",ans:-0.14*120*Math.exp(-0.28),tol:0.02,unit:"mg/h"}],
-  tips:["Kettenregel: $(e^(kt))' = k * e^(kt)$.","$K'(t) = -16,8 * e^(-0,14t)$"],
-  weg:[{t:"",m:"$K'(t) = 120 * (-0,14) * e^(-0,14t) = -16,8 * e^(-0,14t)$"},{t:"",m:"$K'(2) = -16,8 * e^(-0,28) ≈ -12,70$ mg/h"},{t:"Zwei Stunden nach dem Trinken nimmt die Koffeinmenge momentan um etwa 12,7 mg pro Stunde ab."}],
-  ggb:[{de:"K'(2)",en:"K'(2)",out:"−12,7"}]},
- {L:"e",pts:1,q:"Ab einer Menge unter 30 mg ist das Koffein kaum mehr spürbar. Berechne, nach wie vielen Stunden das der Fall ist.",
-  fields:[{l:"t =",kind:"num",ans:Math.log(4)/0.14,tol:0.02,unit:"h"}],
-  tips:["Löse $120 * e^(-0,14t) = 30$.","30 mg ist ein Viertel von 120 mg: das sind zwei Halbwertszeiten."],
-  weg:[{t:"",m:"$e^(-0,14t) = 0,25$ ⇒ $t = {ln(4)/0,14} ≈ 9,90$ h"},{t:"Kontrolle: zwei Halbwertszeiten, $2 * 4,95 = 9,90$."}],
-  ggb:[{de:"Löse(K(x) = 30)",en:"NSolve(K(x)=30)",out:"x = 9,9"}]},
- {L:"f",pts:2,q:"Vier Stunden nach der ersten Tasse wird eine zweite Tasse mit ebenfalls 120 mg Koffein getrunken. Für die zweite Tasse gilt dieselbe Abnahme. Berechne die Koffeinmenge zwei Stunden nach der zweiten Tasse.",
-  fields:[{l:"Menge =",kind:"num",ans:K(6)+K(2),tol:0.05,unit:"mg"}],
-  tips:["Die beiden Mengen werden addiert. Vom ersten Kaffee sind dann 6 Stunden vergangen.","$K(6) + K(2)$"],
-  weg:[{t:"Erste Tasse nach 6 Stunden, zweite Tasse nach 2 Stunden:",m:"$K(6) + K(2) = 120e^(-0,84) + 120e^(-0,28)$"},{t:"",m:"$≈ 51,81 + 90,69 = 142,50$ mg"}],
-  wfig:{xr:[-0.6,16.5],yr:[-8,190],sx:2,sy:20,gx:1,gy:10,xl:"t",fns:[{f:function(t){ return t<4?K(t):K(t)+K(t-4); },from:0,lab:"Gesamt",labAt:13},{f:K,from:0,cls:"f3",dash:1,lab:"1. Tasse",labAt:11.5,dy:14}],pts:[{x:6,y:K(6)+K(2),lab:"142,5",dx:8}]},
-  ggb:[{de:"K(6) + K(2)",en:"K(6)+K(2)",out:"142,5"}]}
+ {L:"a",pts:1,q:"Berechne die Koffeinmenge 10 Stunden nach dem Trinken.",
+  fields:[{l:"K(10) =",kind:"num",ans:30,tol:0.01,unit:"mg"}],
+  tips:["10 Stunden sind zwei Halbwertszeiten.","120 → 60 → …"],
+  weg:[{t:"Zwei Halbwertszeiten:",m:"$120 → 60 → 30$"},{t:"Mit der Formel:",m:"$K(10) = 120 * 0,5^2 = 30$ mg"}],
+  ggb:[{de:"K(t) = 120 * 0.5^(t / 5)",en:"K(x)=120*0.5^(x/5)"},{de:"K(10)",en:"K(10)",out:"30"}]},
+ {L:"b",pts:1,q:"Gib an, nach wie vielen Stunden nur noch 15 mg Koffein im Blut sind.",
+  fields:[{l:"t =",kind:"num",ans:15,tol:0.01,unit:"h"}],
+  tips:["Wie oft muss man 120 halbieren, um 15 zu erhalten?","$120 : 15 = 8 = 2^3$"],
+  weg:[{t:"",m:"$120 → 60 → 30 → 15$: drei Halbwertszeiten"},{t:"",m:"$t = 3 * 5 = 15$ h"}],
+  ggb:[{de:"Löse(K(t) = 15)",en:"NSolve(K(x)=15)",out:"t = 15"}]},
+ {L:"c",pts:2,q:"Die Abnahme lässt sich auch mit $K(t) = 120 * a^t$ beschreiben. Berechne den Faktor $a$ pro Stunde und gib an, um wie viel Prozent die Koffeinmenge pro Stunde abnimmt.",
+  fields:[{l:"a =",kind:"num",ans:q,tol:0.001,p:1},{l:"Abnahme =",kind:"num",ans:(1-q)*100,tol:0.15,unit:"%",p:1}],
+  tips:["In 5 Stunden wird fünfmal mit $a$ multipliziert, insgesamt mit 0,5: $a^5 = 0,5$.","Am Taschenrechner: $a = 0,5^({1/5})$."],
+  weg:[{t:"",m:"$a^5 = 0,5$ ⇒ $a = 0,5^({1/5}) ≈ 0,8706$"},{t:"Pro Stunde bleiben rund 87,06 % übrig:",m:"$100 % - 87,06 % ≈ 12,94 %$ Abnahme pro Stunde"},{t:"Falle: Die Abnahme ist nicht $50 % : 5 = 10 %$ pro Stunde, denn Prozente wirken hier multiplikativ."}],
+  ggb:[{de:"a = 0.5^(1 / 5)",en:"a=0.5^(1/5)",out:"0,87"},{de:"(1 - a) * 100",en:"(1-a)*100",out:"12,94"}]},
+ {L:"d",pts:1,q:"Berechne die mittlere Änderungsrate der Koffeinmenge in den ersten 10 Stunden und gib die Einheit an.",
+  fields:[{l:"Wert =",kind:"num",ans:-9,tol:0.01,unit:"mg/h"}],
+  tips:["Differenzenquotient: ${K(10) - K(0)/10 - 0}$","$K(10)$ hast du in a) berechnet."],
+  weg:[{t:"",m:"${K(10) - K(0)/10} = {30 - 120/10} = -9$ mg/h"},{t:"In den ersten 10 Stunden nimmt die Koffeinmenge im Mittel um 9 mg pro Stunde ab."}],
+  wfig:{xr:[-0.6,21],yr:[-8,135],sx:5,sy:20,gx:1,gy:10,xl:"t",fns:[{f:K,from:0,lab:"K",labAt:19},{f:function(t){ return 120-9*t; },cls:"f2",dash:1,from:-0.3,to:12,lab:"Sekante",labAt:11,dx:6}],pts:[{x:0,y:120},{x:10,y:30}]},
+  ggb:[{de:"(K(10) - K(0)) / 10",en:"(K(10)-K(0))/10",out:"−9"}]},
+ {L:"e",pts:2,q:"Fünf Stunden nach der ersten Tasse wird eine zweite Tasse mit ebenfalls 120 mg Koffein getrunken. Berechne die gesamte Koffeinmenge 10 Stunden nach der ersten Tasse.",
+  fields:[{l:"Menge =",kind:"num",ans:90,tol:0.01,unit:"mg"}],
+  tips:["Rechne beide Tassen getrennt und zähle zusammen.","Von der ersten Tasse sind 10 Stunden vergangen, von der zweiten 5."],
+  weg:[{t:"Erste Tasse nach 10 h, zweite Tasse nach 5 h:",m:"$K(10) + K(5) = 30 + 60 = 90$ mg"}],
+  wfig:{xr:[-0.6,21],yr:[-8,190],sx:5,sy:20,gx:1,gy:10,xl:"t",fns:[{f:function(t){ return t<5?K(t):K(t)+K(t-5); },from:0,lab:"Gesamt",labAt:17},{f:K,from:0,cls:"f3",dash:1,lab:"1. Tasse",labAt:16,dy:16}],pts:[{x:10,y:90,lab:"90",dx:8}]},
+  ggb:[{de:"K(10) + K(5)",en:"K(10)+K(5)",out:"90"}]},
+ {L:"f",pts:1,q:"Begründe, warum nach diesem Modell nie ganz 0 mg Koffein im Blut sind.",
+  offen:{model:"In jeder Halbwertszeit wird die vorhandene Menge nur halbiert (bzw. jede Stunde mit $a ≈ 0,87$ multipliziert). Eine positive Zahl bleibt beim Halbieren immer positiv, also wird $K(t)$ nie 0.",crit:[{t:"Ich habe mit dem Halbieren bzw. dem Multiplizieren mit einem positiven Faktor argumentiert.",p:0.5},{t:"Ich habe gesagt, dass dabei immer ein positiver Rest bleibt.",p:0.5}]},
+  tips:["Was passiert mit einer positiven Zahl, wenn man sie immer wieder halbiert?"],
+  weg:[{t:"Exponentielle Abnahme heißt: immer wieder mit demselben Faktor zwischen 0 und 1 multiplizieren. Das Ergebnis wird kleiner, bleibt aber positiv."},{t:"In Wirklichkeit ist das Koffein nach einiger Zeit nicht mehr messbar. Das Modell gilt nur für einen begrenzten Zeitraum."}]}
  ]}; })(),
 
 /* ── B2 · Halfpipe ── */
@@ -1673,7 +1753,7 @@ return {id:"T2-4",grp:1,g:3,title:"Die Halfpipe",sub:"Quadratische Funktion, Än
  parts:[
  {L:"a",pts:1,q:"Berechne die Steigung der Fahrfläche an der Stelle $x = 9$.",
   fields:[{l:"h′(9) =",kind:"num",ans:0.96,tol:0.005}],
-  tips:["$h'(x) = 0,24 * (x - 5)$","Kettenregel oder vorher ausmultiplizieren: $h(x) = 0,12x^2 - 1,2x + 3$."],
+  tips:["Zuerst ausmultiplizieren: $h(x) = 0,12x^2 - 1,2x + 3$.","Dann gliedweise ableiten: $h'(x) = 0,24x - 1,2$."],
   weg:[{t:"",m:"$h'(x) = 0,24x - 1,2$"},{t:"",m:"$h'(9) = 2,16 - 1,2 = 0,96$ (also 96 %)"}],
   ggb:[{de:"h(x) = 0.12(x - 5)^2"},{de:"h'(9)",en:"h'(9)",out:"0,96"}]},
  {L:"b",pts:1,q:"Berechne die mittlere Steigung der Fahrfläche im Intervall $[7; 10]$.",
@@ -1694,9 +1774,9 @@ return {id:"T2-4",grp:1,g:3,title:"Die Halfpipe",sub:"Quadratische Funktion, Än
   weg:[{t:"",m:"$int[0;10] 0,12(x - 5)^2 dx = 0,12 * [{(x - 5)^3/3}] = 0,12 * {125 + 125/3} = 10$ m²"},{t:"",m:"$V = 10 * 8 = 80$ m³"}],
   wfig:{xr:[-0.6,10.8],yr:[-0.4,3.8],gy:0.5,fns:[{f:h2,from:0,to:10,lab:"h",labAt:9.6}],areas:[{f:h2,a:0,b:10,cls:"a1"}]},
   ggb:[{de:"8 * Integral(h, 0, 10)",en:"8*Integral(h,0,10)",out:"80"}]},
- {L:"e",pts:1,q:"An welcher Stelle rechts vom tiefsten Punkt beträgt der Steigungswinkel 45°? Gib die Stelle und die Höhe an.",
+ {L:"e",pts:1,q:"An welcher Stelle rechts vom tiefsten Punkt beträgt die Steigung der Fahrfläche 1 (also 100 %)? Gib die Stelle und die Höhe an.",
   fields:[{l:"x =",kind:"num",ans:5+1/0.24,tol:0.01,unit:"m"},{l:"h =",kind:"num",ans:h2(5+1/0.24),tol:0.01,unit:"m"}],
-  tips:["45° bedeutet Steigung $tan(45°) = 1$.","Löse $0,24(x - 5) = 1$."],
+  tips:["Gesucht ist $x$ mit $h'(x) = 1$.","Löse $0,24(x - 5) = 1$."],
   weg:[{t:"",m:"$h'(x) = 1$ ⇔ $0,24(x - 5) = 1$ ⇔ $x = 5 + {1/0,24} ≈ 9,17$"},{t:"",m:"$h(9,17) = 0,12 * 4,17^2 ≈ 2,08$ m"}],
   ggb:[{de:"Löse(h'(x) = 1)",en:"NSolve(h'(x)=1)",out:"x = 9,17"},{de:"h(9.17)",en:"h(5+1/0.24)",out:"2,08"}]},
  {L:"f",pts:2,q:"Die Halfpipe wird auf einen 0,5 m hohen Sockel gestellt. Gib die neue Profilfunktion $p$ in der Form $p(x) = ax^2 + bx + c$ an.",
@@ -1718,7 +1798,7 @@ var LET="ABCDE";
 function orderOf(t,n,salt){ var r=rngOf((t.oseed||1)+salt*977); var a=[]; for(var i=0;i<n;i++) a.push(i); return shuffleR(r,a); }
 
 /* ── Prüfen ── */
-function cleanNum(s){ return String(s||"").replace(/\s*(m³|m²|mg\/h|mg|m\/s|FE|ME|h|m|€|%)\s*$/i,"").trim(); }
+function cleanNum(s){ return String(s||"").replace(/\s*(m³|m²|mg\/h|mg|m\/s|min|FE|ME|h|m|€|%)\s*$/i,"").trim(); }
 function cleanTerm(s){ s=String(s||"").trim(); var k=s.indexOf("="); if(k>=0&&/^[A-Za-zÄÖÜäöü_′'<>\/ ()]*$/.test(s.slice(0,k).replace(/[a-z]\s*\(\s*[a-z]\s*\)/gi,""))) s=s.slice(k+1); return s.trim(); }
 function fieldOk(F,raw){ if(raw==null||String(raw).trim()==="") return false;
   if(F.kind==="term") return TE.same(cleanTerm(raw),F.ans,F.v||"x");
@@ -1919,7 +1999,7 @@ function buildExam(seed){ if(EXC[seed]) return EXC[seed];
   var r=rngOf(seed);
   var t1=SLOTS.map(function(Sl,i){ var vi=Math.floor(r()*Sl.v.length), t=Sl.v[vi](rngOf((seed^(i*2654435761))>>>0||7));
     t.fmt=Sl.fmt; t.g=Sl.g; t.sub=Sl.sub; t.slot=i; t.oseed=(seed+i*104729)>>>0; return t; });
-  var A=T2[r()<0.5?0:1], B=T2[r()<0.5?2:3];
+  var GA=T2.filter(function(X){ return X.grp===0; }), GB=T2.filter(function(X){ return X.grp===1; }), A=GA[Math.floor(r()*GA.length)], B=GB[Math.floor(r()*GB.length)];
   return (EXC[seed]={seed:seed,t1:t1,t2:[A,B]}); }
 function keyT1(i){ return "a"+i; } function keyP(ti,P){ return "b"+ti+P.L; }
 function ans(k){ var c=S.cur; if(!c.ans[k]) c.ans[k]={}; return c.ans[k]; }
@@ -2062,7 +2142,7 @@ function screenStart(){ scr();
       h("div",{class:"px-tp"},h("b",{},"Teil 1"),h("span",{class:"big"},"16 × 1 P"),h("span",{},"Grundkompetenzen, nur ganz richtig zählt"),h("div",{class:"px-chips"},formats.map(function(f){ return h("span",{class:"px-chip"},f[0]+" ",h("i",{},"×"+f[1])); }))),
       h("div",{class:"px-tp"},h("b",{},"Teil 2"),h("span",{class:"big"},"2 × 8 P"),h("span",{},"je eine Aufgabe mit 5 bis 6 Teilaufgaben, auch Begründen und Deuten"))),
     h("p",{class:"px-sum"},h("b",{},"32 Punkte"),"  ·  100 Minuten  ·  Taschenrechner und Formelsammlung erlaubt"),
-    h("h3",{},"Stoff"),h("div",{class:"px-chips"},["Integralrechnung","Funktionsbegriff","Lineare Funktionen","Quadratische Funktionen","Exponentialfunktionen","Polynomfunktionen","Änderungsmaße"].map(function(s){ return h("span",{class:"px-chip st"},s); })));
+    h("h3",{},"Stoff"),h("div",{class:"px-chips"},["Stammfunktion und bestimmtes Integral","Integral und Fläche","Unter- und Obersumme","Weg, Geschwindigkeit, Beschleunigung","Ableitung: NEW-Regel, Grad, Nullstellen","Funktionsbegriff","Lineare Funktionen","Quadratische Funktionen","Exponentialfunktionen: Halbwertszeit, Verdopplung","Polynomfunktionen","Änderungsmaße"].map(function(s){ return h("span",{class:"px-chip st"},s); })));
   /* Einstellungen */
   var keyIn=h("div",{class:"px-keyin"});
   ["Sehr gut ab","Gut ab","Befriedigend ab","Genügend ab"].forEach(function(l,i){ var inp=h("input",{type:"number",min:"0",max:"100",step:"0.5",value:String(st.key[i]),inputmode:"decimal","aria-label":l+" Prozent"});
