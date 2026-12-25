@@ -6,7 +6,7 @@ def glas():
     G=K+'glas/'; u=lambda f,t:f"data:{t};base64,"+base64.b64encode(open(G+f,'rb').read()).decode()
     sch=''.join(f"@font-face{{font-family:{n};src:url({u(f,'font/woff2')});{x}}}" for n,f,x in [('H','hanken.woff2','font-weight:100 900'),('X','stix.woff2',''),('X','stix-i.woff2','font-style:italic')])
     bil={k:{n:u(n+e+'.webp','image/webp') for n in ('leer','halb','voll')} for k,e in [('tag',''),('nacht','_nacht')]}
-    js='\n'.join(rd(G+f) for f in ['motor.js']+[f'station-{n}.js' for n in range(1,8)]+[f'norm-{n}.js' for n in range(1,6)])+'\nstart();'
+    js='\n'.join(rd(G+f) for f in ['motor.js','grund.js']+[f'station-{n}.js' for n in range(1,8)]+[f'norm-{n}.js' for n in range(1,6)])+'\nstart();'
     js=js.replace('/*PUNKTE*/',rd(G+'punkte.json')).replace('/*BILDER*/',json.dumps(bil))
     return rd(G+'seite.html').replace('/*CSS*/',sch+rd(G+'glas.css')).replace('/*JS*/',js.replace('</script','<\\/script'))
 def modul(k):

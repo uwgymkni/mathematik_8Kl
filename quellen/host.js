@@ -132,10 +132,16 @@ wege.forEach(([k, W]) => {
 });
 /* Wiederholen für die Matura: nach Themen, nicht nach Modulen */
 const WL = [['Noch einmal von vorn: 5. Klasse', '/mathematik_5kl/'], ['Noch einmal von vorn: 7. Klasse', '/mathematik_7Kl/?schueler#k-diff'], ['Noch einmal von vorn: 7. Klasse', '/mathematik_7Kl/?schueler#k-stoch']];
+/* Grundlagen im Maturatrainer: [Adresse, Titel]. Gebiet (fa2) oder Station (an2-1) */
+const MT = h => '/maturatrainer/grundkompetenzen.html#' + h, mt = ([h, t]) => { const a = document.createElement('a'); a.className = 'mt'; a.href = MT(h); a.target = '_blank'; a.rel = 'noopener'; a.textContent = t; return a; };
+const GRUND = [[['fa1', 'Was ist eine Funktion?'], ['fa2', 'Lineare Funktionen'], ['fa3', 'Potenzfunktionen'], ['fa4', 'Polynomfunktionen'], ['fa5', 'Exponentialfunktionen'], ['fa6', 'Sinus und Cosinus']],
+  [['an1', 'Änderungsmaße und Tangente'], ['an2', 'Ableitungsregeln'], ['an3-2', 'Graph und Ableitungsgraph zuordnen'], ['an3-3', 'Eigenschaften aus den Ableitungen'], ['t2-1', 'Wann ändert sich etwas am stärksten?'], ['t2-3', 'Parameter aus Bedingungen']],
+  [['ws2-1', 'Grundraum und Ereignisse'], ['ws2-3', 'Laplace und Pfadregeln'], ['ws2-4', 'Binomialkoeffizienten'], ['ws3-1', 'Erwartungswert'], ['ws3-2', 'Die Binomialverteilung'], ['ws3-3', 'Wann ist etwas binomialverteilt?']]];
+[['ag1', 'Zahlenmengen und Terme'], ['ag2', 'Gleichungen und Formeln'], ['ag3', 'Vektoren und Geraden'], ['ag4', 'Trigonometrie'], ['ws1', 'Beschreibende Statistik']].forEach(z => $('#mehrmt').append(mt(z)));
 const wz = [];
 GRUPPEN('w').filter(([g]) => WT.includes(g)).sort((a, b) => WT.indexOf(a[0]) - WT.indexOf(b[0])).forEach(([g, L], i) => {
   const s = document.createElement('section'), h = document.createElement('h2'), kl = document.createElement('small'); [h.textContent, kl.textContent] = g.split(' · '); h.append(kl); s.append(h);
-  [['Erklären', L.filter(e => MOD[e.m].art === 'L')], ['Üben', L.filter(e => MOD[e.m].art === 'U')]].forEach(([t, E]) => { const p = document.createElement('h3'); p.textContent = t; s.append(p); E.forEach(e => { const b = document.createElement('button'), q = document.createElement('small'); b.type = 'button'; b.append(e.t, q); b.onclick = () => go(e.m + '/' + e.h); s.append(b); wz.push([e, q]); }); });
+  [['Erklären', L.filter(e => MOD[e.m].art === 'L')], ['Üben', L.filter(e => MOD[e.m].art === 'U')]].forEach(([t, E]) => { const p = document.createElement('h3'); p.textContent = t; s.append(p); E.forEach(e => { const b = document.createElement('button'), q = document.createElement('small'); b.type = 'button'; b.append(e.t, q); b.onclick = () => go(e.m + '/' + e.h); s.append(b); wz.push([e, q]); }); if (t === 'Erklären') { const m = document.createElement('h3'); m.textContent = 'Grundlagen im Maturatrainer'; s.append(m, ...GRUND[i].map(mt)); } });
   const a = document.createElement('a'); [a.textContent, a.href] = WL[i]; s.append(a); $('#wl').append(s);
 });
 function malen() {

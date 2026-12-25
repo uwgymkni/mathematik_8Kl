@@ -1,0 +1,17 @@
+/* Grundlagen je Station: [Adresse im Maturatrainer, Titel dort, wozu man es hier braucht].
+   Adressen: grundkompetenzen.html#an2-1. Der Knopf „Grundlagen“ steht neben „Merken“. */
+const MT = 'https://uwgymkni.github.io/maturatrainer/grundkompetenzen.html#', GRUND = {
+  1: [['fa1-4', 'Funktionswerte ablesen und deuten', 'Wie viel fließt zur Minute 2? Das liest du am Graphen ab.'], ['fa1-5', 'Eigenschaften von Funktionen', 'Steigt der Graph oder fällt er? Davon hängt ab, wo im Streifen der kleinste Wert liegt.']],
+  2: [['fa1-4', 'Funktionswerte ablesen und deuten', 'z(t) ist die Höhe des Graphen an der Stelle t.'], ['an1-3', 'Änderungsraten im Kontext deuten', 'Was „Liter pro Minute“ oder „Meter pro Sekunde“ bedeutet.']],
+  3: [['ag2-3', 'Quadratische Gleichungen', 'Für den Flächeninhalt brauchst du die Nullstellen.'], ['fa1-5', 'Eigenschaften von Funktionen', 'Wo der Graph über der Achse liegt und wo darunter.']],
+  4: [['an1-2', 'Von der Sekante zur Tangente', 'Der Zufluss ist die Steigung des Füllstands.'], ['an3-1', 'Ableitungsfunktion und Stammfunktion', 'f′ notiert die Steigung von f. Hier gehst du den Weg zurück.'], ['an3-2', 'Graph und Ableitungsgraph zuordnen', 'Nullstelle, Extremstelle, Wendestelle: was zusammengehört.']],
+  5: [['an2-1', 'Ableitungsregeln', 'Integrieren ist Ableiten rückwärts, und die Probe ist immer eine Ableitung.'], ['fa6-6', 'Sinus und Cosinus ableiten', 'Für die Paare bei „Weitere Funktionen“.']],
+  6: [['fa1-6', 'Schnittpunkte', 'Die Grenzen sind die Schnittstellen der beiden Graphen.'], ['ag2-3', 'Quadratische Gleichungen', 'So rechnest du die Schnittstellen aus.']],
+  7: [['an4-2', 'Stammfunktion und Hauptsatz', 'Das Rechnen in Kurzfassung.'], ['an4-3', 'Das Integral deuten', 'Bilanz, Zuwachs und Einheit in Worten.'], ['t2-2', 'Aus der Rate die Menge', 'Das Muster hinter vielen Teil-2-Aufgaben.']],
+  n1: [['ws1-1', 'Werte aus Diagrammen ablesen', 'Beim Histogramm zählt die Fläche der Säulen, wie bei der Glocke.'], ['ws3-1', 'Zufallsvariable und Erwartungswert', 'Woher μ und σ kommen.'], ['an4-1', 'Integral als Summe von Produkten', 'Warum die Wahrscheinlichkeit ein Integral ist.']],
+  n2: [['ws3-1', 'Zufallsvariable und Erwartungswert', 'Was μ und σ über eine Verteilung sagen.'], ['ws2-1', 'Grundraum und Ereignisse', 'Was außerhalb liegt, ist das Gegenereignis: der Rest auf 100 %.']],
+  n3: [['ws2-1', 'Grundraum und Ereignisse', 'Für „mindestens“ hilft oft das Gegenereignis.'], ['ws3-3', 'Wann ist etwas binomialverteilt?', '„Höchstens“, „mindestens“ und „mehr als“, wenn gezählt wird. Dort ist der Unterschied zwischen &lt; und ≤ wichtig.']],
+  n4: [['ag2-2', 'Lineare Gleichungen', 'μ + 2σ = 508: Das löst du nach der gesuchten Größe auf.'], ['ws2-1', 'Grundraum und Ereignisse', 'Bleiben oben 10 %, liegen unten 90 %.']],
+  n5: [['ws3-4', 'Die Normalverteilung', 'Diese Grundkompetenz in Kurzfassung.'], ['ws3-5', 'Intervalle und Quantile', 'Von der Grenze zur Fläche und zurück.'], ['t2-5', 'Welches Zufallsmodell passt?', 'Wird gezählt oder gemessen? Binomial oder normal?']]
+};
+$('#grund').onclick = () => { $('#buchtext').innerHTML = `<h2>${reihe().indexOf(NR) === reihe().length - 1 ? 'Kurz wiederholen' : 'Das solltest du schon können'}</h2><p>Wenn etwas davon wackelt: Der Maturatrainer erklärt es von vorn. Er öffnet sich in einem neuen Tab, hier bleibt alles stehen.</p>${GRUND[NR].map(([h, t, w]) => `<a class="gl" href="${MT + h}" target="_blank" rel="noopener"><b>${t}</b><span>${w}</span></a>`).join('')}`; $('#buch').showModal(); $('#buch').scrollTop = 0; };
