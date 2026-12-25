@@ -37,10 +37,10 @@ yy=[-2.1,-1.05,.05,1.15,2.15,3.05]; xx=[-2.35,-2.85,-2.95,-2.65,-2.1,-1.35]; ko=
 for i in range(7):
     y=-2.28+i*.895; x=float(np.polyval(ko,y)); h=.16+.048*i; a=-9+i*5.4; o=box(1.2,.6,h,(x,y,-.02),stein,.045,rot=(0,0,math.radians(-a)))
     box(1.24,.64,.05,(x,y,-.015),rand,.02,rot=(0,0,math.radians(-a))); pos['i%d'%(i+1)]=(x,y,h)
-# Weg Normalverteilung: drei Würfelsteine
-for i,(x,y) in enumerate([(2.55,-1.75),(2.95,.15),(2.2,2.05)]):
-    a=[12,-10,18][i]; o=box(1.02,1.02,.9,(x,y,-.52),stein,.15,rot=(0,0,math.radians(a)),seg=6)
-    cyl(.72,.04,(x,y,-.012),rand,seg=48); pos['z%d'%(i+1)]=(x,y,.38)
+# Weg Normalverteilung: fünf Würfelsteine, einer je Station
+for i,(x,y) in enumerate([(2.4,-2.1),(2.92,-.85),(2.98,.5),(2.6,1.8),(1.85,2.95)]):
+    a=[12,-10,18,-6,14][i]; o=box(.86,.86,.9,(x,y,-.52),stein,.15,rot=(0,0,math.radians(a)),seg=6)
+    cyl(.61,.04,(x,y,-.012),rand,seg=48); pos['z%d'%(i+1)]=(x,y,.38)
 # Würfel
 s=1.5; rot=mat('wrot','#C8141E',.14,coat=1,spec=.6); wt=mat('auge','#FFFFFF',.35)
 M=Matrix.Translation((0,-4.15,.5+s/2))@Matrix.Rotation(math.radians(27),4,'Z')

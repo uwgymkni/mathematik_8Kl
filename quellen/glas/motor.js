@@ -24,18 +24,18 @@ const M = t => `<span class="m">${t}</span>`, BR = (z, n) => `<span class="br"><
 const ERG = (v, e = 'Liter', st = 1) => `<span class="w${v < -.04 ? ' neg' : ''}">= <b>${typeof v === 'number' ? zahl(v, st) : v}</b> <b class="e">${e}</b></span>`;
 
 /* ---------- Graph ---------- */
-const g = $('#g'); let S = {}, V = null, STN = null, GR = [], NR = 0;
+const g = $('#g'); let S = {}, V = null, STN = null, GR = [], NR = '';
 const el = (n, a, p = g) => { const e = document.createElementNS(NS, n); for (const k in a) k === 'x_' ? e.textContent = a[k] : e.setAttribute(k, a[k]); p.append(e); return e; };
 const farben = p => { const d = el('defs', {}, p); [['wp', '#5FB3C6', '#1C7F98'], ['wn', '#C2495E', '#8E2436'], ['wg', '#F6CB6B', '#D9962B']].forEach(([id, a, b]) => { const q = el('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, d); el('stop', { offset: 0, 'stop-color': a, 'stop-opacity': .84 }, q); el('stop', { offset: 1, 'stop-color': b, 'stop-opacity': .92 }, q); }); };
 /* Koordinatensystem im Rechteck r = [links, oben, rechts, unten] */
 function koord(o, p = g) {
   const [x0, x1] = o.x, [y0, y1] = o.y, W = p.clientWidth || 290, H = p.clientHeight || 200, r = o.r || [58, W < 600 ? 92 : 128, W - 26, H - 56], q = o.rand == null ? .25 : o.rand, kx = (r[2] - r[0]) / (x1 - x0 + q), ky = (r[3] - r[1]) / (y1 - y0);
   const K = { X: t => r[0] + (t - x0) * kx, Y: v => r[3] - (v - y0) * ky, tx: x => (x - r[0]) / kx + x0, ty: y => (r[3] - y) / ky + y0, kx, ky, x0, x1, y0, y1, r, p, W, H };
-  const xs = o.xs || 1, ys = o.ys || (ky < 17 ? 2 : 1), nl = klemm(0, y0, y1), T = (x, y, t, a) => el('text', { x, y, 'text-anchor': a, x_: String(t).replace('-', '−').replace('.', ',') }, p);
-  for (let t = Math.ceil(x0 / xs) * xs; t <= x1 + 1e-9; t = rund(t + xs, .001)) { el('line', { x1: K.X(t), x2: K.X(t), y1: r[1], y2: r[3], class: 'gr' }, p); if (t || x0 < 0 && y0 >= 0) if (!(o.xl2 && t !== 0 && t % o.xl2)) T(K.X(t), (o.xu ? r[3] : K.Y(nl)) + 21, t, 'middle'); }
+  const xs = o.xs || 1, ys = o.glocke ? 1e9 : o.ys || (ky < 17 ? 2 : 1), nl = klemm(0, y0, y1), T = (x, y, t, a) => el('text', { x, y, 'text-anchor': a, x_: String(t).replace('-', '−').replace('.', ',') }, p);
+  for (let t = o.xs === 0 ? x1 + 1 : Math.ceil(x0 / xs) * xs; t <= x1 + 1e-9; t = rund(t + xs, .001)) { el('line', { x1: K.X(t), x2: K.X(t), y1: r[1], y2: r[3], class: 'gr' }, p); if (t || x0 < 0 && y0 >= 0) if (!(o.xl2 && t !== 0 && t % o.xl2)) T(K.X(t), (o.xu ? r[3] : K.Y(nl)) + 21, t, 'middle'); }
   for (let v = Math.ceil(y0 / ys) * ys; v <= y1 + 1e-9; v = rund(v + ys, .001)) { el('line', { x1: r[0], x2: r[2], y1: K.Y(v), y2: K.Y(v), class: 'gr' }, p); if (v || y0 < 0 && x0 >= 0) if (v < y1 || o.ganz) T(K.X(klemm(0, x0, x1)) - 9, K.Y(v) + 5, v, 'end'); }
-  if (y0 >= 0 && x0 >= 0) T(r[0] - 9, K.Y(0) + 21, '0', 'end');
-  K.achsen = () => { el('line', { x1: r[0], x2: r[2], y1: K.Y(nl), y2: K.Y(nl), class: 'ax' }, p); const x = K.X(klemm(0, x0, x1)); el('line', { x1: x, x2: x, y1: r[1], y2: r[3], class: 'ax' }, p); };
+  if (y0 >= 0 && x0 >= 0 && !o.glocke) T(r[0] - 9, K.Y(0) + 21, '0', 'end');
+  K.achsen = () => { el('line', { x1: r[0], x2: r[2], y1: K.Y(nl), y2: K.Y(nl), class: 'ax' }, p); if (o.glocke) return; const x = K.X(klemm(0, x0, x1)); el('line', { x1: x, x2: x, y1: r[1], y2: r[3], class: 'ax' }, p); };
   if (o.xl) T((r[0] + r[2]) / 2, o.xy || H - 10, o.xl, 'middle'); if (o.yl) { const m = (r[1] + r[3]) / 2, t = T(17, m, r[3] - r[1] < 250 && o.yk || o.yl, 'middle'); t.setAttribute('transform', `rotate(-90 17 ${m})`); }
   return K;
 }
@@ -58,7 +58,7 @@ function griff(o) {
 const griffAb = (K, k, wert, zieh, o = {}) => { const s = o.s || 1; senk(K, wert, K.y0, K.y1, o.fest ? { 'stroke-dasharray': '3 7', opacity: .6 } : {}); return griff(Object.assign({ k, t: k, x: K.X(wert), y: o.y == null ? K.r[3] - 36 : o.y, wert, name: k === 'a' ? 'untere Grenze' : k === 'b' ? 'obere Grenze' : 'Marke', zieh: x => zieh(rund(K.tx(x), s)), taste: r => zieh(rund(wert + r * s, s)) }, o)); };
 let GZ = null, zug0 = null;
 const stelle = e => { const r = g.getBoundingClientRect(); return [(e.clientX - r.left) * g.clientWidth / r.width, (e.clientY - r.top) * g.clientHeight / r.height]; };
-g.addEventListener('pointerdown', e => { if (lauf || !GR.length) return; const [x, y] = stelle(e), t = e.target.closest('[data-g]'); let o = t && GR.find(q => q.k === t.dataset.g); if (!o && V.tipp) { zug0 = 'tipp'; g.setPointerCapture(e.pointerId); return V.tipp(x, y); } o = o || GR.slice().sort((a, b) => Math.hypot(a.x - x, a.xy === 'xy' || a.xy === 'y' ? a.y - y : 0) - Math.hypot(b.x - x, b.xy === 'xy' || b.xy === 'y' ? b.y - y : 0))[0]; GZ = o.k; g.setPointerCapture(e.pointerId); if (!t) o.zieh(x, y); });
+g.addEventListener('pointerdown', e => { if (lauf || !GR.length) return; const [x, y] = stelle(e), t = e.target.closest('[data-g]'); let o = t && GR.find(q => q.k === t.dataset.g); if (!o && V.tipp) { zug0 = 'tipp'; g.setPointerCapture(e.pointerId); return V.tipp(x, y, true); } o = o || GR.slice().sort((a, b) => Math.hypot(a.x - x, a.xy === 'xy' || a.xy === 'y' ? a.y - y : 0) - Math.hypot(b.x - x, b.xy === 'xy' || b.xy === 'y' ? b.y - y : 0))[0]; GZ = o.k; g.setPointerCapture(e.pointerId); if (!t) o.zieh(x, y); });
 g.addEventListener('pointermove', e => { if (lauf) return; if (zug0) return V.tipp && V.tipp(...stelle(e)); if (!GZ) return; const o = GR.find(q => q.k === GZ); if (o) o.zieh(...stelle(e)); });
 ['pointerup', 'pointercancel'].forEach(n => g.addEventListener(n, () => { const w = GZ; GZ = zug0 = null; if (w && V.los) V.los(w); }));
 
@@ -78,7 +78,7 @@ function wasser() {
   if (stand > .01) { x.save(); x.globalAlpha = Math.min(1, stand / .25); x.beginPath(); x.rect(mx - ex - 14, 0, 2 * ex + 28, py(0)); x.ellipse(mx, py(0), ex + 14, ey + 12, 0, 0, Math.PI); x.clip(); const t = y + 30; if (t < BH) x.drawImage(BI.voll, 0, t, BW, BH - t, 0, t, BW, BH - t); x.drawImage(streif, 0, y - 42); x.restore(); }
   (G.baender || []).forEach(([a, b, f]) => { const o = py(b), u = py(a); x.fillStyle = f; x.beginPath(); x.ellipse(mx, o, ex - 2, ey, 0, Math.PI, 0, true); x.lineTo(mx + ex - 2, u); x.ellipse(mx, u, ex - 2, ey, 0, 0, Math.PI); x.closePath(); x.fill(); });
   const sk = G.skala || 'l', leer = dunkel ? 'rgba(220,236,240,.66)' : 'rgba(16,48,58,.62)'; x.textBaseline = 'middle'; x.textAlign = 'left';
-  if (sk !== '-') for (let l = 0; l <= L; l++) { const gr = l % 5 === 0, w = gr ? 44 : 20, yy = py(l) + ey * .55; x.strokeStyle = l <= stand ? 'rgba(255,255,255,.95)' : leer; x.lineWidth = gr ? 4 : 2.4; x.beginPath(); x.moveTo(mx - ex + 26, yy); x.lineTo(mx - ex + 26 + w, yy); x.stroke(); if (gr) { x.font = '700 27px H,sans-serif'; x.fillStyle = x.strokeStyle; x.fillText(l === 20 ? '20 ' + sk : l, mx - ex + 82, yy + 1); } }
+  if (sk !== '-') for (let l = 0; l <= L; l++) { const gr = l % 5 === 0, w = gr ? 44 : 20, yy = py(l) + ey * .55; x.strokeStyle = l <= stand ? 'rgba(255,255,255,.95)' : leer; x.lineWidth = gr ? 4 : 2.4; x.beginPath(); x.moveTo(mx - ex + 26, yy); x.lineTo(mx - ex + 26 + w, yy); x.stroke(); if (gr) { x.font = '700 27px H,sans-serif'; x.fillStyle = x.strokeStyle; x.fillText(sk === '%' ? l * 5 + (l === 20 ? ' %' : '') : l === 20 ? '20 ' + sk : l, mx - ex + 82, yy + 1); } }
   /* Ringe um das Glas. Liegen zwei zu nah, rückt das obere Schild hinauf */
   const R = (G.marken || []).slice().sort((a, b) => a[0] - b[0]); let vor = 1e9; const fs = klemm(17 / k, 28, 40);
   R.forEach(([l, t, f = '#10303A']) => { const yy = py(l), c = dunkel && f === '#10303A' ? '#DCEBEF' : f; x.strokeStyle = c; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.ellipse(mx, yy, ex + 13, ey + 2, 0, 0, Math.PI); x.stroke(); x.lineCap = 'butt'; if (!t) return; x.font = `800 ${fs}px H,sans-serif`; const h = fs * 1.75, w = x.measureText(t).width + fs, sy = Math.min(yy, vor - h - 5), sx = Math.min(mx + ex + 10, (W - ox) / k - w - 8); vor = sy; x.fillStyle = c; x.beginPath(); x.roundRect(sx, sy - h / 2, w, h, 14); x.fill(); x.fillStyle = c === '#DCEBEF' ? '#10303A' : '#fff'; x.fillText(t, sx + fs / 2, sy + 2); });
@@ -87,7 +87,7 @@ function wasser() {
   const ein = G.ein == null ? strahl : G.ein, aus = G.aus == null ? -strahl : G.aus;
   if (ein > .03) { strahlen(mx, PT.hahn[1] * BH - 6, y + 4, Math.min(ein, 9), wellen); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2.5; for (let i = 0; i < 3; i++) { let q = (Math.abs(wellen) * 1.5 + i / 3) % 1; if (wellen < 0) q = 1 - q; x.globalAlpha = (1 - q) * .9; x.beginPath(); x.ellipse(mx, y + 2, 14 + q * ex * .7, (14 + q * ex * .7) * ey / ex, 0, 0, 7); x.stroke(); } x.globalAlpha = 1; }
   if (aus > .03) strahlen(PT.ablass[0] * BW, PT.ablass[1] * BH - 4, PT.gully[1] * BH, Math.min(aus, 7), wellen);
-  cv.setAttribute('aria-label', `Glasgefäß, ${zahl(stand)} ${sk === 'l' ? 'Liter' : ''}`);
+  cv.setAttribute('aria-label', sk === '%' ? `Glasgefäß, ${zahl(stand * 5)} Prozent` : `Glasgefäß, ${zahl(stand)} ${sk === 'l' ? 'Liter' : ''}`);
 }
 /* Marke am Glas ziehen */
 let GG = false; const lit = e => { const r = cv.getBoundingClientRect(), y = (e.clientY - r.top) * cv.clientHeight / r.height; return klemm(rund(((y - GL.oy) / GL.k - ey - py(0)) / (py(20) - py(0)) * 20, 1), 0, 20); };
@@ -125,20 +125,22 @@ function fuss() {
 function neu() { const q = V.sinn ? V.sinn() : ''; $('#sinn').innerHTML = q; if (V.soll && !lauf) soll = klemm(V.soll(), 0, L); fuss(); malen(); $('#glas').classList.toggle('zieh', !!(V.glas && V.glas().griff != null)); frisch = true; }
 
 /* ---------- Lernstand und Wege ---------- */
-const STATION = [], PK = 'om8g-prog', stationen = (n, t, o) => { STATION[n] = Object.assign({ n, t }, o); };
+/* Kapitel: Integral 1 bis 7, Normalverteilung n1 bis n5 */
+const STATION = {}, KAPITEL = [['1', '2', '3', '4', '5', '6', '7'], ['n1', 'n2', 'n3', 'n4', 'n5']], PK = 'om8g-prog', reihe = () => KAPITEL.find(k => k.includes(NR)), stationen = (n, t, o) => { STATION[n] = Object.assign({ n, t }, o); };
 const geschafft = n => (LS.js(PK)[n] || {}).d || [];
 function fertig() { const P = LS.js(PK), e = P[NR] || { d: [] }; if (!e.d.includes(V.id)) { e.d.push(V.id); P[NR] = e; LS.set(PK, P); } reiter(); }
 function reiter() { const d = geschafft(NR), t = $('#tabs'); t.innerHTML = ''; STN.v.forEach(v => { const b = document.createElement('button'), i = document.createElement('i'); b.append(i, v.t); b.className = d.includes(v.id) ? 'voll' : ''; b.setAttribute('aria-pressed', String(v === V)); if (d.includes(v.id)) b.setAttribute('aria-label', v.t + ', geschafft'); b.onclick = () => zeig(v); t.append(b); }); }
 function zeig(v) { lauf = null; V = v; S = {}; history.replaceState(null, '', `#${NR}/${v.id}`); const hb = !!v.blatt; $('#s').classList.toggle('hb', hb); $('#blatt').hidden = !hb; g.style.display = hb ? 'none' : ''; $('#blatt').innerHTML = ''; v.an(); g.setAttribute('aria-label', v.label || 'Graph des Zuflusses'); reiter(); neu(); if (hb) blatt(); if (v.gleich) v.gleich(); $('#s').scrollTop = 0; scrollTo(0, 0); }
-function weg() { const [n, id] = location.hash.replace(/^#\/?/, '').split('/'), k = klemm(parseInt(n, 10) || 1, 1, 7); if (k === NR && V && V.id === id) return; NR = k; STN = STATION[k]; $('#titel').textContent = STN.t; $('#nr').textContent = `Station ${k} von 7`; $('#zur').disabled = k === 1; $('#vor').disabled = k === 7; document.title = STN.t; const d = geschafft(k); zeig(STN.v.find(v => v.id === id) || STN.v.find(v => !d.includes(v.id)) || STN.v[0]); }
+function weg() { const [n, id] = location.hash.replace(/^#\/?/, '').split('/'), k = STATION[n] ? n : '1'; if (k === NR && V && V.id === id) return; NR = k; STN = STATION[k]; $('#titel').textContent = STN.t; const K = reihe(), i = K.indexOf(k); $('#nr').textContent = `Station ${i + 1} von ${K.length}`; $('#zur').disabled = !i; $('#vor').disabled = i === K.length - 1; document.title = STN.t; const d = geschafft(k); zeig(STN.v.find(v => v.id === id) || STN.v.find(v => !d.includes(v.id)) || STN.v[0]); }
 const geh = n => { location.hash = '#' + n; };
-$('#zur').onclick = () => geh(NR - 1); $('#vor').onclick = () => geh(NR + 1); addEventListener('hashchange', weg);
+const schritt = r => { const K = reihe(), z = K[K.indexOf(NR) + r]; if (z) geh(z); };
+$('#zur').onclick = () => schritt(-1); $('#vor').onclick = () => schritt(1); addEventListener('hashchange', weg);
 $('#merk').textContent = LEHR ? 'Regie' : 'Merken';
 $('#merk').onclick = () => { $('#buchtext').innerHTML = `${LEHR && V.regie ? `<h3 style="margin-top:0">Für den Unterricht: ${V.t}</h3><p>${V.regie}</p><h3>Hauptaussage</h3>` : ''}<h2>${STN.satz}</h2><p>${STN.mehr}</p><h3>${STN.neu[0]}</h3><p>${STN.neu[1]}</p>`; $('#buch').showModal(); $('#buch').scrollTop = 0; };
 $('#buch .zu').onclick = () => $('#buch').close(); $('#buch').onclick = e => { if (e.target === $('#buch')) $('#buch').close(); };
 
 /* ---------- Aufgabenblatt: Fragen mit Auswahl, Zahl oder Zeilen. Jede richtige Antwort füllt das Glas ---------- */
-/* Frage: q, dazu o (richtige zuerst, r = Anzahl richtiger) mit w (Rückmeldung je falscher) | n mit e, f { falscher Wert: Hinweis } | reihen [{ t, o, r }]; e Erklärung; fig(p) Skizze; fmt Antwortformat; z Zeile in der Rechenkette */
+/* Frage: q, dazu o (richtige zuerst, r = Anzahl richtiger) mit w (Rückmeldung je falscher) | n (tol Toleranz) mit e, f { falscher Wert: Hinweis } | reihen [{ t, o, r }]; e Erklärung; fig(p) Skizze; fmt Antwortformat; z Zeile in der Rechenkette */
 const Fr = () => S.L && S.L[S.i];
 function fragen(L, o = {}) { S = Object.assign({ L: L.map(f => Object.assign({}, f, f.o ? { P: mische(f.o.map((t, i) => i)) } : {})), i: 0, auf: 0, ok: 0, ein: '', falsch: [], wahl: [], txt: '', erst: true }, o); }
 function richtig(t) { if (S.erst) S.auf++; S.ok = 1; S.txt = t; if (S.i === S.L.length - 1) { if (S.schluss) S.schluss(); else fertig(); } neu(); blatt(); }
@@ -149,7 +151,7 @@ function waehle(i) {
   S.wahl = S.wahl.includes(i) ? S.wahl.filter(k => k !== i) : S.wahl.concat(i).slice(-r); if (S.wahl.length < r) return blatt();
   const s = S.wahl.find(k => k >= r); if (s == null) return richtig(f.e); S.falsch.push(s); S.wahl = S.wahl.filter(k => k !== s); daneben(f.w[s - r]);
 }
-function pruefe() { const f = Fr(); if (S.ok || !/\d/.test(S.ein)) return; const v = parseFloat(S.ein.replace(',', '.').replace('−', '-')); if (Math.abs(v - f.n) < .006) return richtig(f.e); S.rot = 1; daneben((f.f || {})[v] || f.tipp || (Math.sign(v) === -Math.sign(f.n) && Math.abs(v + f.n) < .006 ? 'Die Zahl passt, das Vorzeichen nicht.' : 'Rechne noch einmal nach.')); }
+function pruefe() { const f = Fr(); if (S.ok || !/\d/.test(S.ein)) return; const v = parseFloat(S.ein.replace(',', '.').replace('−', '-')); if (Math.abs(v - f.n) < (f.tol || .006)) return richtig(f.e); S.rot = 1; daneben((f.f || {})[v] || f.tipp || (Math.sign(v) === -Math.sign(f.n) && Math.abs(v + f.n) < .006 ? 'Die Zahl passt, das Vorzeichen nicht.' : 'Rechne noch einmal nach.')); }
 function taste(k) { if (S.ok) return; if (S.rot) { S.rot = 0; S.ein = ''; } if (k === '⌫') S.ein = S.ein.slice(0, -1); else if (k === '−') S.ein = S.ein.startsWith('−') ? S.ein.slice(1) : '−' + S.ein; else if (S.ein.length < 7 && !(k === ',' && S.ein.includes(','))) S.ein += k; blatt(); }
 function zeile(j, i) { const f = Fr(); if (S.ok) return; S.wahl[j] = i; blatt(); if (f.reihen.every((_, k) => S.wahl[k] != null)) { const d = f.reihen.findIndex((q, k) => S.wahl[k] !== q.r); if (d < 0) richtig(f.e); else { const w = f.reihen[d].w; daneben((w && w[S.wahl[d]]) || `Schau dir Zeile ${d + 1} noch einmal an.`); S.wahl[d] = null; blatt(); } } }
 function weiter() { if (S.i < S.L.length - 1) { Object.assign(S, { i: S.i + 1, ok: 0, ein: '', falsch: [], wahl: [], txt: '', erst: true, rot: 0 }); neu(); blatt(); $('#blatt').scrollTop = 0; } }
@@ -171,7 +173,7 @@ function blatt() {
 addEventListener('keydown', e => { if (!V || !V.blatt || !S.L || $('#buch').open || Fr().n == null || S.ok || e.ctrlKey || e.metaKey) return; const t = { Backspace: '⌫', '-': '−', '.': ',', ',': ',' }[e.key] || (/^\d$/.test(e.key) ? e.key : ''); if (t) { e.preventDefault(); taste(t); } else if (e.key === 'Enter' && document.activeElement === document.body) { e.preventDefault(); pruefe(); } });
 /* Ansicht „Check“: fünf Fragen, jede bringt vier Liter */
 const CHECK = L => ({ id: 'check', t: 'Check', blatt: 1, regie: 'Alle stimmen gleichzeitig ab (Finger für die Antwort), erst danach tippen. Die Rückmeldung zu einer falschen Antwort nennt den Denkfehler dahinter.', an() { fragen(mische(L)); }, soll: () => 20 * (S.i + S.ok) / S.L.length, glas: () => ({ skala: '-' }), fuss() {
-  const n = S.L.length, z = S.i === n - 1; if (S.ok && z) return { tun: NR < 7 ? [['Nächste Station', () => geh(NR + 1)], { um: [['Noch einmal', () => zeig(V)]] }] : [['Noch einmal', () => zeig(V)]], satz: S.txt, klein: `Das Glas ist voll. ${S.auf} von ${n} auf Anhieb richtig.${S.auf === n ? ' Randvoll, ohne einen Tropfen zu verschütten.' : ''}` };
+  const n = S.L.length, z = S.i === n - 1; if (S.ok && z) return { tun: reihe().slice(-1)[0] !== NR ? [['Nächste Station', () => schritt(1)], { um: [['Noch einmal', () => zeig(V)]] }] : [['Noch einmal', () => zeig(V)]], satz: S.txt, klein: `Das Glas ist voll. ${S.auf} von ${n} auf Anhieb richtig.${S.auf === n ? ' Randvoll, ohne einen Tropfen zu verschütten.' : ''}` };
   return { tun: S.ok ? [['Weiter', weiter]] : [], satz: S.txt || `Frage ${S.i + 1} von ${n}`, klein: S.txt ? '' : 'Jede richtige Antwort füllt das Glas. Falsche kosten nichts.' }; } });
 
 function start() {

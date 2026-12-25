@@ -70,6 +70,66 @@
   ]
  },
  {
+  "n": 1,
+  "k": "n",
+  "h": "n1",
+  "t": "Die Glocke",
+  "d": "Dichtefunktion, Fläche, μ und σ",
+  "q": "Normalverteilung Gauß Dichte Erwartungswert Standardabweichung Wendestelle",
+  "f": 4,
+  "s": [
+   "glas-n1"
+  ]
+ },
+ {
+  "n": 2,
+  "k": "n",
+  "h": "n2",
+  "t": "Die drei Zahlen",
+  "d": "σ-Regeln: 68, 95 und 99,7",
+  "q": "Sigma Regel Umgebung z-Wert Vergleich",
+  "f": 4,
+  "s": [
+   "glas-n2"
+  ]
+ },
+ {
+  "n": 3,
+  "k": "n",
+  "h": "n3",
+  "t": "Links und rechts",
+  "d": "Text übersetzen, GeoGebra, Symmetrie",
+  "q": "höchstens mindestens Normal Technologie Gegenwahrscheinlichkeit",
+  "f": 4,
+  "s": [
+   "glas-n3"
+  ]
+ },
+ {
+  "n": 4,
+  "k": "n",
+  "h": "n4",
+  "t": "Rückwärts",
+  "d": "Grenze, μ oder σ gesucht",
+  "q": "Quantil InversNormal Umkehraufgabe Parameter",
+  "f": 4,
+  "s": [
+   "glas-n4"
+  ]
+ },
+ {
+  "n": 5,
+  "k": "n",
+  "h": "n5",
+  "t": "Matura",
+  "d": "Teil 1, Teil 2 und Fehler finden",
+  "q": "Typ 1 Typ 2 Kaffeeautomat WS 3.4 WS 3.5",
+  "f": 3,
+  "s": [
+   "glas-n5"
+  ]
+ },
+ {
   "n": 0,
   "t": "Zum Üben",
   "d": "Fehler finden und Maturaaufgaben",
