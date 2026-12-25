@@ -22,3 +22,5 @@ body,body.nar{--stick:14px!important}
 /* Kleine Vorzeilen in normaler Schreibung */
 .act,.altw,.angabe .alab,.angabe .lab,.angabe h3,.badge,.bridge small,.fbox .fh,.foldwrap>.lbl,.ggb-h,.hchip,.lbl,.merk b.h,.merke .mk,.model b.h,.notesbox>b,.ovp .oh,.predict .q::before,.prelab,.ptag,.qitem .mk,.rgrp,.sheet .shh .sk,.tour .n,.vid small,.xcard .xk,.xlab,.xtag,table.tbl th{text-transform:none!important;letter-spacing:0!important}
 .pxhome .go{border-radius:12px!important}
+.ov-map{display:none!important}
+.tags{flex-wrap:wrap}

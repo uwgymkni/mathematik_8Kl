@@ -3,6 +3,7 @@
   var C=window.OM8||{}, R=document.documentElement;
   function post(o){ o.om8=1; try{ parent.postMessage(o,'*'); }catch(e){} }
   function ort(){ post({h:location.hash}); }
+  window.OM8GO=function(z){ post({go:z}); };
   var rs=history.replaceState; history.replaceState=function(){ rs.apply(history,arguments); ort(); };
   addEventListener('hashchange',ort); ort();
   function neu(){ try{ if(typeof remount==='function') remount(true); }catch(e){} dispatchEvent(new Event('resize')); }

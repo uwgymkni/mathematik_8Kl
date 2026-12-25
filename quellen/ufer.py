@@ -31,16 +31,16 @@ for i in range(n):
 P=[(x/20*w*(n+1)/2/1.0, 4.5, .27+H*math.exp(-(x/20*w*(n+1)/2)**2/(2*sg*sg))+.09) for x in range(-20,21)]
 tube(P,.045,mat('kurve','#5BC4E8',.3,emit=5 if hell else 1.6))
 pos={}
-# Weg Integral: sechs Streifen-Steine
-I=[(-2.35,-2.1),(-2.85,-1.05),(-2.95,.05),(-2.65,1.15),(-2.1,2.15),(-1.35,3.05)]
-for i,(x,y) in enumerate(I):
-    h=.2+.045*i; a=[-8,-3,3,10,18,24][i]; o=box(1.12,.74,h,(x,y,-.02),stein,.05,rot=(0,0,math.radians(-a))); 
-    box(1.16,.78,.05,(x,y,-.015),rand,.02,rot=(0,0,math.radians(-a))); pos['i%d'%(i+1)]=(x,y,h)
-# Weg Zufall: sieben Würfelsteine
-Z=[(2.2,-2.2),(2.78,-1.4),(3.02,-.45),(2.92,.5),(2.55,1.42),(1.98,2.25),(1.28,3.0)]
-for i,(x,y) in enumerate(Z):
-    a=[12,-14,8,-10,16,-12,20][i]; o=box(.72,.72,.72,(x,y,-.4),stein,.12,rot=(0,0,math.radians(a)),seg=6)
-    cyl(.5,.04,(x,y,-.012),rand,seg=40); pos['z%d'%(i+1)]=(x,y,.32)
+# Weg Integral: zehn Streifen-Steine, einer je Station
+import numpy as np
+yy=[-2.1,-1.05,.05,1.15,2.15,3.05]; xx=[-2.35,-2.85,-2.95,-2.65,-2.1,-1.35]; ko=np.polyfit(yy,xx,3)
+for i in range(10):
+    y=-2.32+i*.605; x=float(np.polyval(ko,y)); h=.16+.032*i; a=-9+i*3.6; o=box(1.16,.42,h,(x,y,-.02),stein,.045,rot=(0,0,math.radians(-a)))
+    box(1.2,.46,.05,(x,y,-.015),rand,.02,rot=(0,0,math.radians(-a))); pos['i%d'%(i+1)]=(x,y,h)
+# Weg Normalverteilung: drei Würfelsteine
+for i,(x,y) in enumerate([(2.55,-1.75),(2.95,.15),(2.2,2.05)]):
+    a=[12,-10,18][i]; o=box(1.02,1.02,.9,(x,y,-.52),stein,.15,rot=(0,0,math.radians(a)),seg=6)
+    cyl(.72,.04,(x,y,-.012),rand,seg=48); pos['z%d'%(i+1)]=(x,y,.38)
 # Würfel
 s=1.5; rot=mat('wrot','#C8141E',.14,coat=1,spec=.6); wt=mat('auge','#FFFFFF',.35)
 M=Matrix.Translation((0,-4.15,.5+s/2))@Matrix.Rotation(math.radians(27),4,'Z')

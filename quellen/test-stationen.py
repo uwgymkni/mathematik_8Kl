@@ -1,8 +1,8 @@
 import asyncio,sys,json
 from playwright.async_api import async_playwright
-U='http://127.0.0.1:8793/k8/out/mathematik8.html'
-X=json.load(open('/home/claude/portal/k8/src/idx.json'))
-Z=['integral']+['integral/'+s[0] for s in X['integral']['S']]+['zufall']+['zufall/'+s[0] for s in X['zufall'][1:]]+['lernzettel','lernzettel/blick']+[f'lernzettel/{t[0]}-{v[0]}' for t in X['lernzettel'] for v in t[4]]
+U='http://127.0.0.1:8793/repos/mathematik_8Kl/mathematik8.html'
+X=json.load(open(__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/idx.json'))
+Z=['schritt/summen']+['integral']+['integral/'+s[0] for s in X['integral']['S']]+['zufall']+['zufall/'+s[0] for s in X['zufall'][1:]]+['lernzettel','lernzettel/blick']+[f'lernzettel/{t[0]}-{v[0]}' for t in X['lernzettel'] for v in t[4]]
 for m in('huette','glockner'): Z+=[m]+[f'{m}/k{c}{l}' for c in range(1,7) for l in 'LMXT']+[f'{m}/n{i}' for i in range(1,5)]
 Z+=['huette/probe','t2']+['t2/'+a[0] for a in X['t2']]
 async def main():

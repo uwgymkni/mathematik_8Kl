@@ -2,8 +2,11 @@ import re,json,gzip,base64,os
 K=os.path.dirname(os.path.abspath(__file__))+'/'
 rd=lambda f:open(f,encoding='utf8').read()
 vor,br,css=rd(K+'vor.js'),rd(K+'bridge.js'),rd(K+'einheit.css')
+def lernen():
+    L=K+'lernen/'; js='\n'.join(rd(L+f) for f in ['motor.js','anfang.js']+sorted(f for f in os.listdir(L) if re.match(r'station-\d+\.js$',f)))+'\nST.forEach(d => { d.nr = d.stnr; });\nboot();'
+    return rd(L+'seite.html').replace('/*CSS*/',rd(L+'motor.css')+rd(L+'farben.css')).replace('/*JS*/',js.replace('</script','<\\/script'))
 def modul(k):
-    t=rd(K+f'module/{k}.html')
+    t=lernen() if k=='schritt' else rd(K+f'module/{k}.html')
     # Hülle des Artefakt-Betrachters und doppelte Schriften entfernen, Skripte bleiben unberührt
     teile=re.split(r'(<script\b[^>]*>.*?</script>)',t,flags=re.S); 
     for i in range(0,len(teile),2):
@@ -12,20 +15,24 @@ def modul(k):
     t=''.join(teile)
     for a,b in ERS.get(k,[]):
         assert a in t,(k,a); t=t.replace(a,b)
+    if k=='integral': t=re.sub(r'String\((idx3\(s\.id\)|i|k)\+1\)\.padStart\(2,"0"\)',r'NR3(\1)',t); assert 'padStart(2' not in t[t.index('const S3'):]
     title=re.search(r'<title>.*?</title>',t).group(0); t=t.replace(title,'',1)
     return ('<!DOCTYPE html><html lang="de-AT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'+title+f'<script>{vor}</script></head><body>'
         +t.strip()+f'<style>{css}</style><script>{br}</script></body></html>')
-ERS={'integral':[('fsel.onchange=()=>{fn=FN[fsel.value]; build();};','fsel.value=fn.key; fsel.onchange=()=>{fn=FN[fsel.value]; build();};'),('Einführung in das Integral</h2>','Integralrechnung</h2>'),('page.append(head);','page.append(head); if(RECAP[c.id]&&c.part<5) page.append(el("div",{class:"kern pg-kern"},el("span",{class:"kk",html:"Hauptaussage"}),el("p",{class:"kh",html:RECAP[c.id]})));')],
+STAT=[(s['n'],s['t'],s['d'],s['s']) for s in json.load(open(K+'stationen.json'))]
+def nr(x): return 'NR3('+x+')'
+ORD="const NR3=i=>{ const s=S3[i], L=S3.filter(x=>x.part===s.part); return PARTS3[s.part].n?PARTS3[s.part].n+(L.length>1?'.'+(L.indexOf(s)+1):''):'·'; };\n{ const Z="+json.dumps([[n,t,d,s] for n,t,d,s in STAT],ensure_ascii=False)+"; S3.push({id:'neu-summen',part:0,short:'Unter- und Obersumme',t:'',lead:'Sechs kurze Schritte.',fn:()=>window.OM8GO&&OM8GO('schritt/summen')}); PARTS3.length=0; Z.forEach(z=>PARTS3.push({n:z[0],t:z[1],d:z[2]})); const O=Z.flatMap((z,i)=>z[3].map(id=>[id,i])); S3.forEach(c=>{ c.part=O.find(o=>o[0]===c.id)[1]; }); S3.sort((a,b)=>O.findIndex(o=>o[0]===a.id)-O.findIndex(o=>o[0]===b.id)); }\nconst RECAP={"
+ERS={'integral':[('const RECAP={',ORD),('Teil ${P.n} · ${P.t}',"${P.n?'Station '+P.n+' · ':''}${P.t}"),('" · Teil "+PARTS3[n.part].n','PARTS3[n.part].n?" · Station "+PARTS3[n.part].n:""'),('"Zur Station "+String(i+1).padStart(2,"0")','"Zur Station "+NR3(i)'),('<span class="ov-n">${p.n}</span>','<span class="ov-n">${p.n||"·"}</span>'),('${S3.length} Stationen in sechs Teilen, jede mit einem Instrument zum Ausprobieren.','Zehn Stationen, dazu Übungen und eine Vertiefung.'),('fsel.onchange=()=>{fn=FN[fsel.value]; build();};','fsel.value=fn.key; fsel.onchange=()=>{fn=FN[fsel.value]; build();};'),('Einführung in das Integral</h2>','Integralrechnung</h2>'),('page.append(head);','page.append(head); if(RECAP[c.id]&&PARTS3[c.part].n) page.append(el("div",{class:"kern pg-kern"},el("span",{class:"kk",html:"Hauptaussage"}),el("p",{class:"kh",html:RECAP[c.id]})));')],
  't2':[('Teil 2 Üben','Teil 2 üben')],
  'lernzettel':[("text: 'Kernsatz'","text: 'Hauptaussage'")]}
-MODS=['integral','zufall','lernzettel','huette','glockner','t2']
+MODS=['schritt','integral','zufall','lernzettel','huette','glockner','t2']
 fonts=rd(K+'schriften.css'); ff=re.findall(r'@font-face\s*\{[^}]*\}',fonts); seen={}
 for f in ff: seen[re.sub(r'url\([^)]*\)','',f)]=f
 fonts=''.join(seen.values())
 b64=lambda f:base64.b64encode(open(f,'rb').read()).decode()
 def z(t): return base64.b64encode(gzip.compress(t.encode(),9,mtime=0)).decode()
 h=rd(K+'host.html')
-js=rd(K+'host.js').replace('/*INDEX*/',json.dumps(json.load(open(K+'idx.json')),ensure_ascii=False,separators=(',',':')).replace('</','<\\/')).replace('/*POS*/',json.dumps(json.load(open(K+'ufer.json'))))
+js=rd(K+'host.js').replace('/*INDEX*/',json.dumps({**json.load(open(K+'idx.json')),'st':json.load(open(K+'stationen.json'))},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')).replace('/*POS*/',json.dumps(json.load(open(K+'ufer.json'))))
 out=h.replace('/*FONTS*/',fonts).replace('/*DUNKEL*/','data:image/webp;base64,'+b64(K+'dunkel.webp')).replace('/*HELL*/','data:image/webp;base64,'+b64(K+'hell.webp'))
 out=out.replace('/*MODULE*/','\n'.join(f'<script type="text/plain" id="m-{k}">{z(modul(k))}</script>' for k in MODS)).replace('/*HOST*/',js).replace('</body>\n</html>','<script src="/portal.js" defer></script>\n</body>\n</html>')
 open(K+'../mathematik8.html','w',encoding='utf8').write(out); print(round(len(out.encode())/1e6,2),'MB')
