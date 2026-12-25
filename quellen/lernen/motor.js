@@ -270,18 +270,16 @@ const LNK = {};
 function ext(kind, title, o = {}) { return Object.assign({ kind, title }, o); }
 const PLAY = '<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="31" fill="rgba(255,255,255,.95)"/><path d="M26 19v26l21-13z" fill="#0B1D1D"/></svg>';
 const canStream = () => /^https?:$/.test(location.protocol);
-/* YouTube: eigenes Vorschaubild, beim Klick der Player. Wo die Umgebung das nicht erlaubt, ein klarer Hinweis mit Link. */
+/* YouTube: vor dem Antippen wird nichts von Google geladen (Datenschutz), danach der Player. Wo die Umgebung das nicht erlaubt, ein klarer Hinweis mit Link. */
 function ytBox(L) {
-  const box = h('div', { class: 'media vid' }); let thumb = false;
-  const poster = () => {
-    box.innerHTML = ''; const b = h('button', { class: 'mposter' + (thumb ? ' thumb' : ''), type: 'button', style: thumb ? `background-image:url(https://i.ytimg.com/vi/${L.yt}/hqdefault.jpg)` : '' }, h('span', { class: 'mplay', html: PLAY }), h('span', { class: 'mcap' }, h('small', {}, L.src + (L.dur ? ' · ' + L.dur : '')), h('b', {}, L.t)));
+  const box = h('div', { class: 'media vid' }); const poster = () => {
+    box.innerHTML = ''; const b = h('button', { class: 'mposter', type: 'button' }, h('span', { class: 'mplay', html: PLAY }), h('span', { class: 'mcap' }, h('small', {}, L.src + (L.dur ? ' · ' + L.dur : '') + ' · lädt beim Antippen von YouTube'), h('b', {}, L.t)));
     b.onclick = () => {
-      if (canStream() && thumb) { box.innerHTML = ''; box.append(h('iframe', { src: `https://www.youtube-nocookie.com/embed/${L.yt}?autoplay=1&rel=0&cc_load_policy=1`, title: L.t, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' })); }
+      if (canStream() && !/claude/.test(location.hostname)) { box.innerHTML = ''; box.append(h('iframe', { src: `https://www.youtube-nocookie.com/embed/${L.yt}?autoplay=1&rel=0&cc_load_policy=1`, title: L.t, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' })); }
       else { b.querySelector('.mcap small').textContent = 'In dieser Ansicht lässt sich das Video nicht einbetten'; b.querySelector('.mcap b').textContent = 'Unten auf „Auf YouTube ansehen“ tippen.'; b.classList.add('blocked'); }
     };
     box.append(b);
   };
-  const im = new Image(); im.onload = () => { if (im.naturalWidth > 200) { thumb = true; if (!box.querySelector('iframe')) poster(); } }; im.src = `https://i.ytimg.com/vi/${L.yt}/hqdefault.jpg`;
   poster(); box._reset = () => { if (box.querySelector('iframe')) poster(); }; return box;
 }
 function audioBox(L) {

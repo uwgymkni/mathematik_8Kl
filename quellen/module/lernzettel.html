@@ -638,7 +638,7 @@ function numQuiz(q, fields, expl) {
   return h('div', { class: 'quiz' }, h('p', { class: 'qq', html: q }), fields.map((f, i) => h('div', { class: 'numrow' }, h('label', { html: f.l }), ins[i], f.unit ? h('span', { html: f.unit }) : null)), h('div', { class: 'qact' }, chk), fb);
 }
 function videoCard(id, src, t, sub) {
-  const th = h('span', { class: 'th', style: `background-image:url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)`, html: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="rgba(0,0,0,.6)"/><path d="M19 15l15 9-15 9z" fill="#fff"/></svg>' });
+  const th = h('span', { class: 'th', html: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="rgba(0,0,0,.6)"/><path d="M19 15l15 9-15 9z" fill="#fff"/></svg>' });
   return h('a', { class: 'vid', href: `https://www.youtube.com/watch?v=${id}`, target: '_blank', rel: 'noopener' }, th, h('div', {}, h('small', { text: src }), h('b', { text: t }), h('span', { html: sub })));
 }
 

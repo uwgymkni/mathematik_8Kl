@@ -10,7 +10,7 @@ def modul(k):
     # Hülle des Artefakt-Betrachters und doppelte Schriften entfernen, Skripte bleiben unberührt
     teile=re.split(r'(<script\b[^>]*>.*?</script>)',t,flags=re.S); 
     for i in range(0,len(teile),2):
-        x=re.sub(r'<!doctype[^>]*>','',teile[i],flags=re.I); x=re.sub(r'<link[^>]*fonts\.g[^>]*>','',x); x=re.sub(r'@font-face\s*\{[^}]*\}','',x)
+        x=re.sub(r'<!doctype[^>]*>','',teile[i],flags=re.I); x=re.sub(r'<link[^>]*(?:fonts\.g|/schriften/schriften\.css)[^>]*>','',x); x=re.sub(r'@font-face\s*\{[^}]*\}','',x)
         teile[i]=re.sub(r'<meta[^>]*>','',re.sub(r'</?(?:html|head|body)\b[^>]*>','',x))
     t=''.join(teile)
     for a,b in ERS.get(k,[]):
