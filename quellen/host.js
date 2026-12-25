@@ -4,22 +4,22 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) { } }, js(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } } };
 const X = /*INDEX*/, POS = /*POS*/, ROM = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const MOD = {
-  schritt: { n: 'Integral', kurz: 'Integral', art: 'L' },
+  glas: { n: 'Integral', kurz: 'Integral', art: 'L' },
   integral: { n: 'Integralrechnung', kurz: 'Integral', art: 'L' }, zufall: { n: 'Wahrscheinlichkeit', kurz: 'Zufall', art: 'L' }, lernzettel: { n: 'Lernzettel', kurz: 'Lernzettel', art: 'L' },
   huette: { n: 'Hüttentour', kurz: 'Hüttentour', art: 'U' }, glockner: { n: 'Glocknerrunde', kurz: 'Glocknerrunde', art: 'U' }, t2: { n: 'Teil 2 üben', kurz: 'Teil 2', art: 'U' }
 };
 const HK = { huette: 'om-huettentour-8-v1', glockner: 'om-glocknerrunde-8-v1', t2: 'om-integral-t2-v1' };
 /* Von der Erklärung zur passenden Übung und zurück */
 const UEB = {
-  schritt: { summen: 'huette/k1' },
+  glas: { 1: 'huette/k1', 2: 'huette/k3', 3: 'huette/k4', 4: 'huette/k2', 5: 'huette/k3', 6: 'huette/k4', 7: 'huette/k5' },
   integral: { '': 'huette', 'flaeche-weg': 'huette/k1', 'ein-rechteck': 'huette/k1', zerlegen: 'huette/k1', summen: 'huette/k1', grenzwert: 'huette/k1', 'bestimmtes-integral': 'huette/k3', 'dx-bedeutung': 'huette/k3', vorzeichen: 'huette/k4', nullstellen: 'huette/k4', experimentierflaeche: 'huette/k4', akkumulation: 'huette/k3', 'stammfunktion-grafisch': 'huette/k2', 'stammfunktion-symbolisch': 'huette/k2', 'plus-c': 'huette/k2', hauptsatz: 'huette/k3', 'fb-minus-fa': 'huette/k3', 'bestimmt-unbestimmt': 'huette/k3', rechenwerkstatt: 'huette/k3', potenzen: 'huette/k2', 'weitere-funktionen': 'huette/k2', trigonometrie: 'huette/k2', 'flaeche-zwischen-graphen': 'huette/k4', 'spezielle-stammfunktion': 'huette/k2', bedingungen: 'huette/k2', wissenschaft: 'huette/k5', wirtschaft: 'huette/k5', rotationskoerper: 'huette/k6', 'auto-motorrad': 'huette/k5', 'typ2-speicherteich': 'huette/n1', fehlerdetektor: 'huette/k3X', maturawerkstatt: 'huette/probe', tueftler: 'huette/k6' },
   zufall: { '': 'glockner', wuerfel: 'glockner/k1', urne: 'glockner/k1', galton: 'glockner/k3', nutzen: 'glockner/k4', glocke: 'glockner/k5', sigma: 'glockner/k6', formel: 'glockner/k5' },
   lernzettel: { '': 'huette/probe', t1: 't2/a20', t2: 't2/a21', t3: 't2/a23', t4: 't2/a16', t5: 't2/a17', t6: 't2/a15', t7: 'huette/k2', t8: 'huette/k4', t9: 'huette/k5', blick: 'huette/probe' }
 };
 const ERK = {
-  huette: { '': 'integral', k1: 'schritt/summen', k2: 'integral/stammfunktion-symbolisch', k3: 'integral/hauptsatz', k4: 'integral/nullstellen', k5: 'integral/wissenschaft', k6: 'integral/rotationskoerper', n1: 'integral/typ2-speicherteich', n2: 'integral/auto-motorrad', n3: 'integral/akkumulation', n4: 'integral/rotationskoerper' },
+  huette: { '': 'glas/1', k1: 'glas/1', k2: 'glas/4', k3: 'glas/5', k4: 'glas/3', k5: 'glas/7', k6: 'integral/rotationskoerper', n1: 'integral/typ2-speicherteich', n2: 'integral/auto-motorrad', n3: 'integral/akkumulation', n4: 'integral/rotationskoerper' },
   glockner: { '': 'zufall', k1: 'zufall/urne', k2: 'zufall/nutzen', k3: 'zufall/galton', k4: 'zufall/nutzen', k5: 'zufall/glocke', k6: 'zufall/sigma', n1: 'zufall/nutzen', n2: 'zufall/nutzen', n3: 'zufall/sigma', n4: 'zufall/sigma' },
-  t2: { '': 'lernzettel', a1: 'integral/akkumulation', a2: 'integral/flaeche-weg', a3: 'integral/wissenschaft', a4: 'integral/bedingungen', a5: 'integral/akkumulation', a6: 'integral/wissenschaft', a7: 'integral/weitere-funktionen', a8: 'integral/typ2-speicherteich', a9: 'integral/auto-motorrad', a10: 'integral/bedingungen', a11: 'integral/weitere-funktionen', a12: 'integral/bedingungen', a13: 'lernzettel/t5', a14: 'lernzettel/t5', a15: 'lernzettel/t6', a16: 'lernzettel/t4', a17: 'lernzettel/t5', a18: 'lernzettel/t5', a19: 'lernzettel/t4', a20: 'lernzettel/t5', a21: 'lernzettel/t2', a22: 'lernzettel/t2', a23: 'lernzettel/t3', a24: 'lernzettel/t2', a25: 'lernzettel/t2', a26: 'lernzettel/t2', a27: 'lernzettel/t2', a28: 'lernzettel/t3' }
+  t2: { '': 'lernzettel', a1: 'glas/4', a2: 'glas/2', a3: 'glas/7', a4: 'glas/4', a5: 'glas/4', a6: 'glas/7', a7: 'glas/5', a8: 'glas/6', a9: 'glas/7', a10: 'glas/4', a11: 'glas/5', a12: 'glas/4', a13: 'lernzettel/t5', a14: 'lernzettel/t5', a15: 'lernzettel/t6', a16: 'lernzettel/t4', a17: 'lernzettel/t5', a18: 'lernzettel/t5', a19: 'lernzettel/t4', a20: 'lernzettel/t5', a21: 'lernzettel/t2', a22: 'lernzettel/t2', a23: 'lernzettel/t3', a24: 'lernzettel/t2', a25: 'lernzettel/t2', a26: 'lernzettel/t2', a27: 'lernzettel/t2', a28: 'lernzettel/t3' }
 };
 /* Verzeichnis: [Modul, Sprungziel, Kapitel, Gruppe, Nummer, Titel, Zusatz, Aufgaben]
    Kapitel k: i Integral, n Normalverteilung, w Wiederholen (Stoff der 5. bis 7. Klasse) */
@@ -27,7 +27,7 @@ const V = [], KAP = { i: 'Integral', n: 'Normalverteilung', w: 'Wiederholen' };
 const SEITE = Object.fromEntries(X.integral.S.map(s => [s[0], s]));
 X.st.forEach((st, i) => st.s.forEach((id, j) => {
   const g = st.n ? st.n + ' · ' + st.t : st.t, nr = st.n ? st.n + (st.s.length > 1 ? '.' + (j + 1) : '') : '';
-  if (id === 'neu-summen') return V.push({ m: 'schritt', h: 'summen', k: 'i', g, st: st.n, n: nr, t: st.t, z: 'Sechs kurze Schritte mit Kurzcheck', f: 6, q: 'Obersumme Untersumme Riemann Streifen Grenzwert Archimedes' });
+  if (st.n) return V.push({ m: 'glas', h: String(st.n), k: 'i', g: 'Stationen', st: st.n, n: nr, t: st.t, z: st.d, f: st.f, q: st.q });
   const s = SEITE[id]; V.push({ m: 'integral', h: id, k: 'i', g, st: st.n, n: nr, t: s[3], z: s[4], q: s[2], alt: i === X.st.length - 1 });
 }));
 X.zufall.forEach(s => { if (!s[1]) return; const n = s[1] > 4; V.push({ m: 'zufall', h: s[0], k: n ? 'n' : 'w', g: n ? 'Stationen' : 'Zufall und Binomialverteilung · 7. Klasse', st: n ? s[1] - 4 : 0, n: n ? s[1] - 4 : '', t: s[2], z: '', q: s[4] }); });
@@ -46,7 +46,7 @@ const finde = (m, h) => V.find(e => e.m === m && e.h === h);
 
 /* Lernstand: gelesen wird, was die Module selbst speichern */
 function stand() {
-  const S = { p: LS.js('om8i-prog', {}), i: new Set(LS.get('om-i3-visited', '').split(',')), z: LS.js('om-nv2-seen', {}), zd: LS.js('om-nv2-done', {}) };
+  const S = { p: LS.js('om8g-prog', {}), i: new Set(LS.get('om-i3-visited', '').split(',')), z: LS.js('om-nv2-seen', {}), zd: LS.js('om-nv2-done', {}) };
   Object.keys(HK).forEach(m => { S[m] = LS.js(HK[m], {}).done || {}; }); return S;
 }
 function wie(e, S) {
@@ -88,7 +88,7 @@ async function auf(m, h) {
 }
 function zuhause(w) { lauf++; CUR = null; H = ''; modul.hidden = true; start.hidden = !!w; wied.hidden = !w; const neu = fr.cloneNode(); neu.removeAttribute('src'); fr.replaceWith(neu); fr = neu; document.title = (w ? 'Wiederholen · ' : '') + 'Mathematik 8. Klasse · OpenMath'; leiste(); malen(); if (w) wied.scrollTop = 0; }
 function weg() {
-  const q = decodeURIComponent(location.hash.slice(1)), i = q.indexOf('/'), m = i < 0 ? q : q.slice(0, i);
+  const q = decodeURIComponent(location.hash.slice(1)).replace(/^schritt\b.*/, 'glas/1'), i = q.indexOf('/'), m = i < 0 ? q : q.slice(0, i);
   MOD[m] ? auf(m, i < 0 ? '' : q.slice(i + 1)) : zuhause(q === 'wiederholen');
 }
 const go = z => { if (location.hash === '#' + z) weg(); else location.hash = z; };
@@ -103,12 +103,12 @@ addEventListener('message', e => {
   if (d.taste === '/') statAuf();
   if (d.go) go(d.go);
 });
-const basis = (m, h) => m === 'schritt' ? h.split('/')[0] : m === 'lernzettel' ? h.split('-')[0] : m === 'huette' || m === 'glockner' ? (/^(k\d|n\d|probe)/.exec(h) || [''])[0] : h;
+const basis = (m, h) => m === 'glas' ? h.split('/')[0] : m === 'lernzettel' ? h.split('-')[0] : m === 'huette' || m === 'glockner' ? (/^(k\d|n\d|probe)/.exec(h) || [''])[0] : h;
 function name(m, h) { const e = finde(m, basis(m, h)); return e ? e.t : ''; }
 
 /* Leiste */
 const PF = { u: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>', e: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M8.500 14.500a6 6 0 1 1 7 0c-.700.600-1 1.300-1 2.500h-5c0-1.200-.300-1.900-1-2.500z"/></svg>' };
-function leiste() { const m = !!CUR; $('#marke').hidden = m; $('#ansicht').hidden = m && CUR !== 'integral'; $('#ort').hidden = !m; $('#such').hidden = m; if (!m) $('#quer').hidden = true; $$('#ansicht button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === MODE))); modul.classList.toggle('dunkel', TH === 'dark'); }
+function leiste() { const m = !!CUR; $('#marke').hidden = m; $('#ansicht').hidden = m && CUR !== 'integral' && CUR !== 'glas'; $('#ort').hidden = !m; $('#such').hidden = m; if (!m) $('#quer').hidden = true; $$('#ansicht button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === MODE))); modul.classList.toggle('dunkel', TH === 'dark'); }
 function ort() {
   if (!CUR) return; const t = name(CUR, H), s = $('#ort span'); s.textContent = ''; const b = document.createElement(t ? 'em' : 'b'); b.textContent = wo(CUR, H); b.className = t ? 'lang' : ''; s.append(b); if (t) { const c = document.createElement('b'); c.textContent = t; const p = document.createElement('em'); p.className = 'lang'; p.textContent = ' · '; s.append(p, c); }
   document.title = (t ? t + ' · ' : '') + MOD[CUR].n;
@@ -140,7 +140,7 @@ GRUPPEN('w').filter(([g]) => WT.includes(g)).sort((a, b) => WT.indexOf(a[0]) - W
 });
 function malen() {
   const S = stand(), lehr = MODE === 'L', M = []; let naechst = null;
-  steine.forEach(s => { const [d, n] = summe(s.L, S), f = lehr ? 1 : d / n, p = POS[s.k], i = s.k[0] === 'i'; if (!naechst && d < n) naechst = s; s.b.classList.toggle('hell', f === 1); s.m.textContent = s.z.textContent = lehr || !d || n < 2 || d === n ? '' : d + ' von ' + n; s.b.setAttribute('aria-label', 'Station ' + s.l + ', ' + s.t + (n > 1 ? ', ' + d + ' von ' + n : '')); if (f) M.push(`radial-gradient(${i ? '7.4% 3.6%' : '7.2% 7%'} at ${p[0]}% ${p[1] + (i ? .5 : 1.4)}%,rgba(0,0,0,${f}) 70%,transparent 100%)`); });
+  steine.forEach(s => { const [d, n] = summe(s.L, S), f = lehr ? 1 : d / n, p = POS[s.k], i = s.k[0] === 'i'; if (!naechst && d < n) naechst = s; s.b.classList.toggle('hell', f === 1); s.m.textContent = s.z.textContent = lehr || !d || n < 2 || d === n ? '' : d + ' von ' + n; s.b.setAttribute('aria-label', 'Station ' + s.l + ', ' + s.t + (n > 1 ? ', ' + d + ' von ' + n : '')); if (f) M.push(`radial-gradient(${i ? '8% 4.6%' : '7.2% 7%'} at ${p[0]}% ${p[1] + (i ? .5 : 1.4)}%,rgba(0,0,0,${f}) 70%,transparent 100%)`); });
   /* Die Glocke füllt sich mit dem Stoff des Jahres. Wiederholung zählt hier nicht mit */
   const [d, n] = summe(V.filter(e => e.k !== 'w'), S), q = lehr ? 1 : Math.sqrt(d / n); if (q) { const a = POS.gl[0] - 1, b = POS.gr[0] + 1, x = a + (b - a) * q; M.push(`linear-gradient(90deg,#000 ${x - .4}%,transparent ${x + .4}%) 0 0/100% ${POS.gl[1] + 1.4}% no-repeat`); if (q > .97) M.push(`radial-gradient(26% 12% at 50% ${POS.gl[1] + 12}%,#000 60%,transparent)`); }
   const hell = $('#hell'); hell.style.webkitMask = hell.style.mask = M.length ? M.join(',') : 'linear-gradient(transparent,transparent)';
@@ -186,7 +186,7 @@ $$('#farbe button').forEach(b => b.onclick = () => { TH = b.dataset.t; LS.set('o
 $('#vollz').hidden = !document.fullscreenEnabled; $('#voll').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); }; addEventListener('fullscreenchange', setz);
 const lo = $('#loesch'); lo.onclick = () => {
   if (!lo.dataset.ja) { lo.dataset.ja = 1; lo.textContent = 'Wirklich alles löschen?'; setTimeout(() => { delete lo.dataset.ja; lo.textContent = 'Löschen'; }, 4000); return; }
-  try { Object.keys(localStorage).filter(k => /^(om-nv2-|om-i3-|omlz-|om-huettentour-8-|om-glocknerrunde-8-|om-integral-t2-|om-probesa8-|om8-last|om8i-)/.test(k) && !/(theme|fz|-z|mode)$/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (_) { }
+  try { Object.keys(localStorage).filter(k => /^(om-nv2-|om-i3-|omlz-|om-huettentour-8-|om-glocknerrunde-8-|om-integral-t2-|om-probesa8-|om8-last|om8i-|om8g-)/.test(k) && !/(theme|fz|-z|mode)$/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (_) { }
   delete lo.dataset.ja; lo.textContent = 'Löschen'; ein.close(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); zuhause();
 };
 [st, ein].forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));

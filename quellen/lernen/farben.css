@@ -1,6 +1,0 @@
-/* 8. Klasse: Farben der Hülle statt der Straßenkarte */
-:root{--sea:#0D4F5C;--road:#0D4F5C;--gold:#9A6A00;--right:#C2610C;--dx:#12829A;--fall:#C33F2A;--left:#3F56C8}
-:root[data-theme="dark"]{--sea:#12606F;--road:#2A8FA1;--gold:#F2B04A;--right:#F0954A;--dx:#3BC2D6;--fall:#F0735C;--left:#8398F6}
-header.topbar,.rail,.scrim{display:none!important}
-body,body.nar{display:block}
-.auf-road{color:#7FC6D3!important}

@@ -2,15 +2,19 @@ import re,json,gzip,base64,os
 K=os.path.dirname(os.path.abspath(__file__))+'/'
 rd=lambda f:open(f,encoding='utf8').read()
 vor,br,css=rd(K+'vor.js'),rd(K+'bridge.js'),rd(K+'einheit.css')
-def lernen():
-    L=K+'lernen/'; js='\n'.join(rd(L+f) for f in ['motor.js','anfang.js']+sorted(f for f in os.listdir(L) if re.match(r'station-\d+\.js$',f)))+'\nST.forEach(d => { d.nr = d.stnr; });\nboot();'
-    return rd(L+'seite.html').replace('/*CSS*/',rd(L+'motor.css')+rd(L+'farben.css')).replace('/*JS*/',js.replace('</script','<\\/script'))
+def glas():
+    G=K+'glas/'; u=lambda f,t:f"data:{t};base64,"+base64.b64encode(open(G+f,'rb').read()).decode()
+    sch=''.join(f"@font-face{{font-family:{n};src:url({u(f,'font/woff2')});{x}}}" for n,f,x in [('H','hanken.woff2','font-weight:100 900'),('X','stix.woff2',''),('X','stix-i.woff2','font-style:italic')])
+    bil={k:{n:u(n+e+'.webp','image/webp') for n in ('leer','halb','voll')} for k,e in [('tag',''),('nacht','_nacht')]}
+    js='\n'.join(rd(G+f) for f in ['motor.js']+[f'station-{n}.js' for n in range(1,8)])+'\nstart();'
+    js=js.replace('/*PUNKTE*/',rd(G+'punkte.json')).replace('/*BILDER*/',json.dumps(bil))
+    return rd(G+'seite.html').replace('/*CSS*/',sch+rd(G+'glas.css')).replace('/*JS*/',js.replace('</script','<\\/script'))
 def modul(k):
-    t=lernen() if k=='schritt' else rd(K+f'module/{k}.html')
+    t=glas() if k=='glas' else rd(K+f'module/{k}.html')
     # Hülle des Artefakt-Betrachters und doppelte Schriften entfernen, Skripte bleiben unberührt
     teile=re.split(r'(<script\b[^>]*>.*?</script>)',t,flags=re.S); 
     for i in range(0,len(teile),2):
-        x=re.sub(r'<!doctype[^>]*>','',teile[i],flags=re.I); x=re.sub(r'<link[^>]*(?:fonts\.g|/schriften/schriften\.css)[^>]*>','',x); x=re.sub(r'@font-face\s*\{[^}]*\}','',x)
+        x=re.sub(r'<!doctype[^>]*>','',teile[i],flags=re.I); x=re.sub(r'<link[^>]*(?:fonts\.g|/schriften/schriften\.css)[^>]*>','',x); x=x if k=='glas' else re.sub(r'@font-face\s*\{[^}]*\}','',x)
         teile[i]=re.sub(r'<meta[^>]*>','',re.sub(r'</?(?:html|head|body)\b[^>]*>','',x))
     t=''.join(teile)
     for a,b in ERS.get(k,[]):
@@ -19,13 +23,13 @@ def modul(k):
     title=re.search(r'<title>.*?</title>',t).group(0); t=t.replace(title,'',1)
     return ('<!DOCTYPE html><html lang="de-AT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'+title+f'<script>{vor}</script></head><body>'
         +t.strip()+f'<style>{css}</style><script>{br}</script></body></html>')
-STAT=[(s['n'],s['t'],s['d'],s['s']) for s in json.load(open(K+'stationen.json'))]
+STAT=[(s['n'],s['t'],s['d'],s['s']) for s in json.load(open(K+'stationen.json')) if not s['n']]
 def nr(x): return 'NR3('+x+')'
-ORD="const NR3=i=>{ const s=S3[i], L=S3.filter(x=>x.part===s.part); return PARTS3[s.part].n?PARTS3[s.part].n+(L.length>1?'.'+(L.indexOf(s)+1):''):'·'; };\n{ const Z="+json.dumps([[n,t,d,s] for n,t,d,s in STAT],ensure_ascii=False)+"; S3.push({id:'neu-summen',part:0,short:'Unter- und Obersumme',t:'',lead:'Sechs kurze Schritte.',fn:()=>window.OM8GO&&OM8GO('schritt/summen')}); PARTS3.length=0; Z.forEach(z=>PARTS3.push({n:z[0],t:z[1],d:z[2]})); const O=Z.flatMap((z,i)=>z[3].map(id=>[id,i])); S3.forEach(c=>{ c.part=O.find(o=>o[0]===c.id)[1]; }); S3.sort((a,b)=>O.findIndex(o=>o[0]===a.id)-O.findIndex(o=>o[0]===b.id)); }\nconst RECAP={"
-ERS={'integral':[('const RECAP={',ORD),('Teil ${P.n} · ${P.t}',"${P.n?'Station '+P.n+' · ':''}${P.t}"),('" · Teil "+PARTS3[n.part].n','PARTS3[n.part].n?" · Station "+PARTS3[n.part].n:""'),('"Zur Station "+String(i+1).padStart(2,"0")','"Zur Station "+NR3(i)'),('<span class="ov-n">${p.n}</span>','<span class="ov-n">${p.n||"·"}</span>'),('${S3.length} Stationen in sechs Teilen, jede mit einem Instrument zum Ausprobieren.','Zehn Stationen, dazu Übungen und eine Vertiefung.'),('fsel.onchange=()=>{fn=FN[fsel.value]; build();};','fsel.value=fn.key; fsel.onchange=()=>{fn=FN[fsel.value]; build();};'),('Einführung in das Integral</h2>','Integralrechnung</h2>'),('page.append(head);','page.append(head); if(RECAP[c.id]&&PARTS3[c.part].n) page.append(el("div",{class:"kern pg-kern"},el("span",{class:"kk",html:"Hauptaussage"}),el("p",{class:"kh",html:RECAP[c.id]})));')],
+ORD="const NR3=i=>{ const s=S3[i], L=S3.filter(x=>x.part===s.part); return PARTS3[s.part].n?PARTS3[s.part].n+(L.length>1?'.'+(L.indexOf(s)+1):''):'·'; };\n{ const Z="+json.dumps([[n,t,d,s] for n,t,d,s in STAT],ensure_ascii=False)+"; PARTS3.length=0; Z.forEach(z=>PARTS3.push({n:z[0],t:z[1],d:z[2]})); const O=Z.flatMap((z,i)=>z[3].map(id=>[id,i])); S3.forEach(c=>{ c.part=O.find(o=>o[0]===c.id)[1]; }); S3.sort((a,b)=>O.findIndex(o=>o[0]===a.id)-O.findIndex(o=>o[0]===b.id)); }\nconst RECAP={"
+ERS={'integral':[('const RECAP={',ORD),('Teil ${P.n} · ${P.t}',"${P.n?'Station '+P.n+' · ':''}${P.t}"),('" · Teil "+PARTS3[n.part].n','PARTS3[n.part].n?" · Station "+PARTS3[n.part].n:""'),('"Zur Station "+String(i+1).padStart(2,"0")','"Zur Station "+NR3(i)'),('<span class="ov-n">${p.n}</span>','<span class="ov-n">${p.n||"·"}</span>'),('${S3.length} Stationen in sechs Teilen, jede mit einem Instrument zum Ausprobieren.','Die ausführlichen Seiten zum Nachlesen, dazu Übungen und eine Vertiefung.'),('fsel.onchange=()=>{fn=FN[fsel.value]; build();};','fsel.value=fn.key; fsel.onchange=()=>{fn=FN[fsel.value]; build();};'),('Einführung in das Integral</h2>','Integralrechnung</h2>'),('page.append(head);','page.append(head); if(RECAP[c.id]&&PARTS3[c.part].n) page.append(el("div",{class:"kern pg-kern"},el("span",{class:"kk",html:"Hauptaussage"}),el("p",{class:"kh",html:RECAP[c.id]})));')],
  't2':[('Teil 2 Üben','Teil 2 üben')],
  'lernzettel':[("text: 'Kernsatz'","text: 'Hauptaussage'")]}
-MODS=['schritt','integral','zufall','lernzettel','huette','glockner','t2']
+MODS=['glas','integral','zufall','lernzettel','huette','glockner','t2']
 fonts=rd(K+'schriften.css'); ff=re.findall(r'@font-face\s*\{[^}]*\}',fonts); seen={}
 for f in ff: seen[re.sub(r'url\([^)]*\)','',f)]=f
 fonts=''.join(seen.values())

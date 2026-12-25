@@ -1,0 +1,75 @@
+/* 2 · Das Zeichen: ∫, Grenzen, dt. Dazu das Schätzspiel und andere Einheiten */
+const SINN = {
+  s: ['Sammle alles ein.', 'Jeder Streifen im Bild ist eine Schicht im Glas.'], a: ['Hahn auf', 'Ab hier wird gezählt.'], b: ['Hahn zu', 'Bis hier wird gezählt.'],
+  z: ['So schnell fließt es gerade.', 'Je höher die Kurve, desto dicker der Strahl. Zieh den Zeiger.'], d: ['Ein kurzes Stück Zeit', 'Höhe mal Breite ergibt die Menge in diesem Moment.']
+};
+const RUNDEN = [
+  { f: GLEICH, a: 0, ziel: 7, y: 5, t: 'Es fließen immer 2 Liter pro Minute.', h: '2 Liter in jeder Minute. Wie viele Minuten braucht man für 7 Liter?' },
+  { f: RAMPE, a: 0, ziel: 8, y: 6, t: 'Der Hahn wird langsam aufgedreht.', h: 'Die Fläche ist ein Dreieck: b · b : 2 muss 8 ergeben.' },
+  { f: BOGEN, a: 1, ziel: 8, y: 5, t: 'Der Hahn geht erst nach 1 Minute auf.', h: 'Zähl die Kästchen ab t = 1. Zwei halbe ergeben ein ganzes.' },
+  { f: BOGEN, b: 5, ziel: 8, y: 5, t: 'Nach 5 Minuten ist Schluss. Wann muss der Hahn aufgehen?', h: 'Zähl die Kästchen von t = 5 aus nach links.' },
+  { f: poly(0, 0, 3 / 8), a: 0, ziel: 8, y: 14, t: 'Der Zufluss steigt immer schneller.', h: 'Bis t = 2 ist es erst 1 Liter. Das meiste kommt ganz am Schluss.' }
+];
+const EINH = [
+  { f: BOGEN, b: 5, y: 5, s: 'v', v: 't', yl: 'Geschwindigkeit v in m/s', xl: 'Zeit t in s', sk: 'm', e: 'Meter', o: ['Meter', 'Meter pro Sekunde', 'Sekunden'], w: ['Das steht an der Achse. Multipliziert mit Sekunden bleibt etwas anderes übrig.', 'Die Sekunden kürzen sich weg.'], x: 'm/s · s = m. Die Fläche unter der Geschwindigkeit ist der <span class="p">Weg</span>.' },
+  { f: poly(4), b: 4, y: 5, s: 'P', v: 't', yl: 'Leistung P in kW', xl: 'Zeit t in h', sk: 'kWh', e: 'kWh', o: ['Kilowattstunden', 'Kilowatt', 'Kilowatt pro Stunde'], w: ['Kilowatt ist die Leistung an der Achse. Mal Stunden ergibt das eine andere Einheit.', 'Pro Stunde hieße geteilt. Die Fläche ist aber Höhe mal Breite.'], x: 'kW · h = kWh. Die Fläche unter der Leistung ist die <span class="p">Energie</span>. Sie steht auf der Stromrechnung.' },
+  { f: RAMPE, b: 6, y: 6, s: 'F', v: 's', yl: 'Kraft F in N', xl: 'Weg s in m', sk: 'J', e: 'Joule', o: ['Joule', 'Newton', 'Meter'], w: ['Newton steht an der Achse. Newton mal Meter ist etwas Neues.', 'Meter steht waagrecht. Newton mal Meter ist etwas Neues.'], x: 'N · m = J. Die Fläche unter der Kraft ist die <span class="p">Arbeit</span>, hier beim Spannen einer Feder. Unten steht der Weg, es geht also auch ohne Zeit.' },
+  { f: poly(5, -1), b: 5, y: 5, s: 'a', v: 't', yl: 'Beschleunigung a in m/s²', xl: 'Zeit t in s', sk: 'm/s', e: 'm/s', o: ['Meter pro Sekunde', 'Meter', 'Meter pro Quadratsekunde'], w: ['Bis zum Meter muss man zweimal aufsammeln.', 'Das steht an der Achse. Eine Sekunde kürzt sich weg.'], x: 'm/s² · s = m/s. Die Fläche unter der Beschleunigung ist die <span class="p">Änderung der Geschwindigkeit</span>.' },
+  { f: poly(1, 1), b: 4, y: 6, s: 'k', v: 't', yl: 'Andrang k in Personen pro Minute', xl: 'Pausenzeit t in Minuten', sk: '', e: 'Hungrige', o: ['Personen', 'Personen pro Minute', 'Minuten'], w: ['So voll ist es in einem Moment. Aufgesammelt wird über die ganze Pause.', 'Die Minuten kürzen sich weg.'], x: 'Personen/min · min = Personen. So viele stehen nach 4 Minuten <span class="p">am Buffet</span>. Panem et circenses, in dieser Reihenfolge.' }
+];
+stationen(2, 'Das Zeichen ∫', {
+  satz: '∫ heißt: Sammle alles ein, von a bis b.',
+  mehr: `${INT('a', 'b', '<i>z</i>(<i>t</i>) d<i>t</i>', '', 'klein')} liest man „Integral von a bis b über z von t dt“. Unten steht, wo das Zählen beginnt, oben, wo es endet. z(t) ist die Höhe, dt ein sehr schmales Stück Breite. Das Ergebnis ist eine Zahl, ihre Einheit ist „senkrecht mal waagrecht“.`,
+  neu: ['Neugierig?', 'Leibniz hat das Zeichen am 29. Oktober 1675 zum ersten Mal aufgeschrieben. Es ist ein langgezogenes S für „summa“. Das d steht für „differentia“, einen winzigen Unterschied. Die Schreibweise ist also ein Satz: Summe aus Höhe mal winziger Breite.'],
+  v: [
+    { id: 'zeichen', t: 'Zeichen', regie: 'Zuerst ∫ antippen, dann dt. Frage: „Was wäre, wenn dt halb so breit ist?“ Wer die Grenzen zieht, sieht sofort, dass das Integral eine Zahl ist und keine Figur.', label: 'Zuflussrate über der Zeit. Die Grenzen a und b lassen sich ziehen.',
+      an() { Object.assign(S, { a: 1, b: 4, f: BOGEN, k: '', ze: 2, ges: [] }); }, soll: () => menge(BOGEN, S.a, S.b), strahl: () => S.k === 'z' || S.k === 'd' ? BOGEN.z(klemm(S.ze, S.a, S.b)) : 0, gleich() { if (!LEHR) setTimeout(() => { if (V.id === 'zeichen' && !lauf && !S.k) V.lauf(); }, 700); },
+      lauf() { S.k = ''; neu(); fliess({ a: S.a, b: S.b, rate: BOGEN.z, hoehe: t => menge(BOGEN, S.a, t), ende: neu }); },
+      glas() {
+        const B = []; if (!lauf && S.k === 's' && Math.abs(stand - soll) < .1) { let l = 0, i = 0; for (let t = S.a; t < S.b - .01; t += .5) { const n = l + menge(BOGEN, t, t + .5); B.push([l, n, i++ % 2 ? 'rgba(255,255,255,.26)' : 'rgba(6,60,76,.12)']); l = n; } }
+        if (!lauf && S.k === 'd') { const t = klemm(S.ze, S.a, S.b - .25), l = menge(BOGEN, S.a, t); B.push([l, l + BOGEN.z(t) / 4, 'rgba(242,184,75,.85)']); } return { baender: B };
+      },
+      sinn: () => S.k ? `<b>${SINN[S.k][0]}</b>${SINN[S.k][1]}` : '',
+      formel: () => { const k = (t, h, n) => `<button data-t="${t}" aria-label="${n}" aria-pressed="${S.k === t}"${t === 's' ? ' class="z"' : ''}>${h}</button>`; return `<span class="int">${k('s', '∫', 'Integralzeichen')}<span class="gz">${k('b', zahl(S.b), 'obere Grenze')}${k('a', zahl(S.a), 'untere Grenze')}</span>${k('z', '<i>z</i>(<i>t</i>)', 'Zuflussrate z von t')}${k('d', 'd<i>t</i>', 'd t')}${ERG(menge(BOGEN, S.a, S.t == null ? S.b : S.t))}</span>`; },
+      zeichen(k) { if (lauf) return; S.k = S.k === k ? '' : k; S.ze = klemm(S.ze, S.a, S.b); if (S.k && !S.ges.includes(k)) { S.ges.push(k); if (S.ges.length === 5) fertig(); } neu(); },
+      bild(W) {
+        const f = BOGEN, K = koord({ x: [0, 6], y: [0, 5], xl: 'Zeit t in Minuten', yl: 'Zufluss z in Liter pro Minute', yk: 'z in Liter/min' }), bis = S.t == null ? S.b : S.t;
+        if (S.k === 's' && !lauf) { let i = 0; for (let t = S.a; t < S.b - .01; t += .5) kasten(K, t, t + .5, 0, menge(f, t, t + .5) * 2, 'url(#wp)', { opacity: i++ % 2 ? .72 : 1, stroke: '#fff', 'stroke-width': 2 }); } else flaeche(K, f.z, S.a, bis); K.achsen(); kurve(K, f.z); if (!S.k && S.b <= 5) literkasten(K, 5, 4);
+        const an = (k, v) => griffAb(K, k, v, w => { if (k === 'a') S.a = klemm(w, 0, S.b - 1); else S.b = klemm(w, S.a + 1, 6); neu(); }); an('a', S.a); an('b', S.b);
+        ['a', 'b'].forEach(k => { if (S.k === k) schild(K.X(S[k]), K.r[1] + 22, k === 'a' ? 'Hahn auf' : 'Hahn zu', W); });
+        if (S.k === 'z' || S.k === 'd') { const t = klemm(S.ze, S.a, S.b), v = f.z(t); V.tipp = px => { S.ze = klemm(K.tx(px), S.a, S.b); malen(); frisch = true; }; if (S.k === 'd') { const u = Math.min(t, S.b - .25); kasten(K, u, u + .25, 0, f.z(u), '#F2B84B', { stroke: '#8A5606', 'stroke-width': 2 }); schild(K.X(u + .12), K.Y(f.z(u)) - 20, `${zahl(f.z(u))} l/min · ¼ min ≈ ${zahl(f.z(u) / 4)} l`, W); } else { senk(K, t, 0, v, { stroke: '#B87412', 'stroke-width': 5 }); punkt(K, t, v); schild(K.X(t), K.Y(v) - 24, `${zahl(v)} Liter pro Minute`, W); } } else V.tipp = null;
+        if (S.t != null) punkt(K, S.t, f.z(S.t), 'var(--tinte)', 9);
+      },
+      fuss: () => ({ tun: [['Hahn auf', () => V.lauf()]], satz: `Von Minute ${zahl(S.a)} bis Minute ${zahl(S.b)} fließen <span class="p">${zahl(menge(BOGEN, S.a, S.b))} Liter</span> ins Glas.`, klein: S.ges.length < 5 ? `Tipp jedes Zeichen der Formel an. ${S.ges.length ? `Noch ${5 - S.ges.length}.` : 'Es sind fünf.'}` : 'Zieh an a und b und sieh zu, wie die Zahl sich ändert.' }) },
+    { id: 'marke', t: 'Triff die Marke', regie: 'Als Wettkampf: Zwei Gruppen setzen abwechselnd die Grenze, die danebengeschätzten Liter zählen zusammen. Vor „Hahn auf“ begründen lassen.', label: 'Zuflussrate über der Zeit. Eine Grenze lässt sich ziehen.',
+      an() { S.dan = 0; V.runde(0); }, runde(i) { const R = RUNDEN[i]; Object.assign(S, { r: i, fe: null, fehl: 0, a: R.a == null ? R.b - 1 : R.a, b: R.b == null ? R.a + 1 : R.b }); },
+      soll: () => S.fe ? menge(RUNDEN[S.r].f, S.a, S.b) : 0, glas: () => ({ marken: [[RUNDEN[S.r].ziel, `${RUNDEN[S.r].ziel} Liter`, '#A3243B']] }),
+      formel: () => INT(zahl(S.a), zahl(S.b), undefined, ERG(S.t != null ? menge(RUNDEN[S.r].f, S.a, S.t) : S.fe ? menge(RUNDEN[S.r].f, S.a, S.b) : '?')),
+      bild() {
+        const R = RUNDEN[S.r], f = R.f, gross = R.y > 8, K = koord({ x: [0, 6], y: [0, R.y], ys: gross ? 2 : 1, xl: 'Zeit t in Minuten', yl: 'Zufluss z in Liter pro Minute', yk: 'z in Liter/min' }), blind = S.t == null && !S.fe;
+        if (blind) { kasten(K, S.a, S.b, 0, R.y, '#1C7F98', { opacity: .12 }); if (S.fehl > 1 && !gross) for (let t = Math.ceil(S.a - .01); t < S.b - .99; t++) for (let v = 0; v < 6; v++) if (Math.min(f.z(t + .001), f.z(t + .999)) >= v + 1) el('rect', { x: K.X(t) + 3, y: K.Y(v + 1) + 3, width: K.kx - 6, height: K.ky - 6, rx: 8, fill: '#5FB3C6', opacity: .5 }); } else flaeche(K, f.z, S.a, S.t == null ? S.b : S.t);
+        K.achsen(); kurve(K, f.z); if (!gross && S.b < 5) literkasten(K, 5, R.f === RAMPE ? 1 : R.f === GLEICH ? 3 : 4); if (gross && K.W >= 600) { kasten(K, 1, 2, 10, 12, '#F6DFA9', { stroke: '#B87412', 'stroke-width': 2, rx: 6 }); el('text', { x: K.X(1.5), y: K.Y(11) + 5, 'text-anchor': 'middle', style: 'fill:#6B4207;font-weight:800', x_: '2 Liter' }); }
+        const an = (k, fest) => griffAb(K, k, S[k], w => { S.fe = null; if (k === 'a') S.a = klemm(w, 0, rund(S.b - .1, .1)); else S.b = klemm(w, rund(S.a + .1, .1), 6); neu(); }, { fest, s: .1 }); an('a', R.a != null); an('b', R.b != null); if (S.t != null) punkt(K, S.t, f.z(S.t), 'var(--tinte)', 9);
+      },
+      lauf() { const R = RUNDEN[S.r]; S.fe = null; fliess({ a: S.a, b: S.b, rate: R.f.z, hoehe: t => Math.min(20, menge(R.f, S.a, t)), ende() { const d = menge(R.f, S.a, S.b) - R.ziel, ok = Math.abs(d) <= .35; S.fe = { d, ok }; S.dan += Math.abs(d); if (!ok) S.fehl++; else if (S.r === 4) fertig(); neu(); } }); },
+      fuss() {
+        const R = RUNDEN[S.r], q = S.fe, z = S.r === 4; if (!q) return { tun: [['Hahn auf', () => V.lauf()]], satz: `${R.t} Triff genau <span class="n">${R.ziel} Liter</span>.`, klein: S.fehl ? 'Tipp: ' + R.h : `Runde ${S.r + 1} von 5. Zieh ${R.a != null ? 'b dorthin, wo der Hahn zu' : 'a dorthin, wo der Hahn auf'}gehen soll.` };
+        if (q.ok) return { tun: [[z ? 'Noch einmal' : 'Nächste Runde', () => { if (z) V.an(); else V.runde(S.r + 1); neu(); }]], satz: `<span class="p">${Math.abs(q.d) < .06 ? 'Auf den Tropfen genau.' : 'Getroffen.'}</span> ${zahl(menge(R.f, S.a, S.b))} Liter.`, klein: z ? `In fünf Runden insgesamt ${zahl(S.dan)} Liter danebengeschätzt. In vitro veritas.` : `Bisher danebengeschätzt: ${zahl(S.dan)} Liter.` };
+        return { tun: [['Neuer Versuch', () => { S.fe = null; neu(); }]], satz: `<span class="n">${zahl(Math.abs(q.d))} Liter zu ${q.d > 0 ? 'viel' : 'wenig'}.</span> ${q.d > 3 ? 'Der Zauberlehrling lässt grüßen.' : q.d > 0 ? 'Der Hahn war zu lange offen.' : 'Der Hahn war zu kurz offen.'}`, klein: 'Tipp: ' + R.h };
+      } },
+    { id: 'einheit', t: 'Andere Gläser', regie: 'Immer zuerst fragen: „Was steht am Glas?“ Dann auflösen. Hier löst sich das Integral vom Wasser: Dasselbe Bild erzählt vom Auto, vom Strom und von der Pause.', label: 'Verschiedene Größen und die Fläche darunter',
+      an() { Object.assign(S, { r: 0, w: [], ok: 0, P: mische([0, 1, 2]) }); }, soll: () => S.ok === 2 ? EINH[S.r].f.Z(EINH[S.r].b) : 0, glas: () => ({ skala: S.ok ? EINH[S.r].sk || ' ' : '?' }),
+      formel: () => { const E = EINH[S.r]; return INT(0, E.b, `<i>${E.s}</i>(<i>${E.v}</i>) d<i>${E.v}</i>`, ERG(S.ok === 2 ? E.f.Z(E.b) : S.t != null ? E.f.Z(S.t) : '?', S.ok ? E.e : '')); },
+      bild() { const E = EINH[S.r], K = koord({ x: [0, 6], y: [0, E.y], xl: E.xl, yl: E.yl }); flaeche(K, E.f.z, 0, S.t == null ? S.ok === 2 ? E.b : 0 : S.t); if (!S.ok) zwischen(K, E.f.z, () => 0, 0, E.b, 'rgba(28,127,152,.16)'); K.achsen(); kurve(K, E.f.z, 0, 6); senk(K, E.b, 0, E.f.z(E.b)); if (S.t != null) punkt(K, S.t, E.f.z(S.t), 'var(--tinte)', 9); },
+      waehle(i) { const E = EINH[S.r]; if (i) { S.w.push(i); return neu(); } S.ok = 1; fliess({ a: 0, b: E.b, rate: E.f.z, hoehe: E.f.Z, ende() { S.ok = 2; if (S.r === 4) fertig(); neu(); } }); },
+      fuss() { const E = EINH[S.r], z = S.r === 4; if (S.ok === 2) return { tun: [[z ? 'Noch einmal' : 'Nächstes Glas', () => { const r = z ? 0 : S.r + 1; V.an(); S.r = r; neu(); }]], satz: E.x }; if (S.ok) return { satz: E.x }; const l = S.w[S.w.length - 1]; return { tun: [{ wahl: S.P.map(i => [E.o[i], () => V.waehle(i), S.w.includes(i)]) }], satz: l ? `<span class="n">Nein.</span> ${E.w[l - 1]}` : 'Kein Wasser mehr. Welche Einheit gehört jetzt ans Glas?', klein: `Glas ${S.r + 1} von 5. Lies beide Achsen und multipliziere die Einheiten.` }; } },
+    CHECK([
+      { q: 'v(t) ≥ 0 ist die Geschwindigkeit in m/s, t die Zeit in Sekunden. Was gibt ' + INT(0, 10, '<i>v</i>(<i>t</i>) d<i>t</i>', '', 'klein') + ' an?', o: ['den Weg in den ersten 10 Sekunden', 'die Geschwindigkeit nach 10 Sekunden', 'die mittlere Geschwindigkeit', 'die Beschleunigung'], w: ['Die Geschwindigkeit nach 10 s ist v(10), eine Höhe im Bild. Gefragt ist die Fläche.', 'Dafür müsste man den Weg noch durch 10 s teilen.', 'Die Beschleunigung ist die Steigung von v.'], e: 'm/s · s = m, also ein Weg.' },
+      { q: 'Es fließen immer 3 Liter pro Minute. Berechne ' + INT(2, 6, undefined, '', 'klein') + '.', n: 12, einh: 'Liter', e: 'Der Hahn ist 6 − 2 = 4 Minuten offen: 3 · 4 = 12.', f: { 18: 'Das wäre von 0 bis 6. Der Hahn geht aber erst bei 2 auf.', 6: 'Der Hahn ist von 2 bis 6 offen, das sind 4 Minuten.' } },
+      { q: 'Was bedeutet dt?', o: ['ein sehr kurzes Stück der Zeit', 'd mal t', 'den Moment, in dem der Hahn zugeht', 'das Ergebnis in Litern'], w: ['d und t gehören zusammen, dt ist ein einziges Zeichen.', 'Das ist die obere Grenze.', 'Das Ergebnis steht hinter dem Gleichheitszeichen.'], e: 'dt ist die Breite eines Streifens. z(t) dt ist Höhe mal Breite.' },
+      { q: 'Wie groß ist ' + INT(3, 3, undefined, '', 'klein') + '?', n: 0, e: 'Der Hahn geht im selben Moment auf und zu. Es kommt nichts.', tipp: 'Wie lange ist der Hahn offen, wenn beide Grenzen 3 sind?' },
+      { q: 'P ist eine Leistung in kW, t die Zeit in Stunden. Welche Einheit hat ' + INT(0, 24, '<i>P</i>(<i>t</i>) d<i>t</i>', '', 'klein') + '?', o: ['kWh', 'kW', 'kW/h', 'h'], w: ['kW steht senkrecht. Die Fläche ist senkrecht mal waagrecht.', 'Pro Stunde hieße geteilt durch Stunden.', 'Stunden stehen nur waagrecht.'], zwei: 1, e: 'Senkrecht mal waagrecht: kW · h.' }
+    ])
+  ]
+});
+document.addEventListener('click', e => { const b = e.target.closest('#formel [data-t]'); if (b && V.zeichen) { V.zeichen(b.dataset.t); $(`#formel [data-t=${b.dataset.t}]`)?.focus({ preventScroll: true }); } });

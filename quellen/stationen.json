@@ -1,126 +1,125 @@
 [
-{
-"n": 1,
-"t": "Fläche ist Weg",
-"d": "Warum die Fläche unter einem Graphen etwas bedeutet",
-"s": [
-"flaeche-weg",
-"ein-rechteck"
-]
-},
-{
-"n": 2,
-"t": "Unter- und Obersumme",
-"d": "Von unten und oben einschachteln",
-"s": [
-"neu-summen"
-]
-},
-{
-"n": 3,
-"t": "Bestimmtes Integral",
-"d": "Zeichen, Grenzen und dx",
-"s": [
-"bestimmtes-integral",
-"dx-bedeutung",
-"experimentierflaeche"
-]
-},
-{
-"n": 4,
-"t": "Integral ist nicht Fläche",
-"d": "Unter der Achse wird abgezogen",
-"s": [
-"vorzeichen",
-"nullstellen"
-]
-},
-{
-"n": 5,
-"t": "Stammfunktion",
-"d": "Ableiten rückwärts, mit plus C",
-"s": [
-"stammfunktion-grafisch",
-"stammfunktion-symbolisch",
-"plus-c"
-]
-},
-{
-"n": 6,
-"t": "Hauptsatz",
-"d": "Fläche und Ableitung hängen zusammen",
-"s": [
-"akkumulation",
-"hauptsatz",
-"fb-minus-fa",
-"bestimmt-unbestimmt"
-]
-},
-{
-"n": 7,
-"t": "Integrale berechnen",
-"d": "Regeln, Potenzen, e-Funktion, Sinus",
-"s": [
-"rechenwerkstatt",
-"potenzen",
-"weitere-funktionen",
-"trigonometrie"
-]
-},
-{
-"n": 8,
-"t": "Stammfunktion durch einen Punkt",
-"d": "Die Konstante aus einer Bedingung",
-"s": [
-"spezielle-stammfunktion",
-"bedingungen"
-]
-},
-{
-"n": 9,
-"t": "Fläche zwischen Graphen",
-"d": "Oben minus unten",
-"s": [
-"flaeche-zwischen-graphen"
-]
-},
-{
-"n": 10,
-"t": "Sachaufgaben",
-"d": "Physik, Wirtschaft, Verkehr und Wasser",
-"s": [
-"wissenschaft",
-"wirtschaft",
-"auto-motorrad",
-"typ2-speicherteich"
-]
-},
-{
-"n": 0,
-"t": "Zum Üben",
-"d": "Fehler finden und Maturaaufgaben",
-"s": [
-"fehlerdetektor",
-"maturawerkstatt"
-]
-},
-{
-"n": 0,
-"t": "Vertiefung",
-"d": "Über die Matura hinaus",
-"s": [
-"rotationskoerper",
-"tueftler"
-]
-},
-{
-"n": 0,
-"t": "Bisherige Fassung von Station 2",
-"d": "Zum Vergleichen",
-"s": [
-"zerlegen",
-"summen",
-"grenzwert"
-]
-}
+ {
+  "n": 1,
+  "t": "Wie viel ist drin?",
+  "d": "Rate mal Zeit, Untersumme und Obersumme",
+  "q": "Fläche Weg Streifen Untersumme Obersumme Riemann Archimedes",
+  "f": 4,
+  "s": [
+   "glas-1"
+  ]
+ },
+ {
+  "n": 2,
+  "t": "Das Zeichen ∫",
+  "d": "Grenzen, dt und Einheiten",
+  "q": "bestimmtes Integral Schreibweise dx Leibniz Energie Arbeit",
+  "f": 4,
+  "s": [
+   "glas-2"
+  ]
+ },
+ {
+  "n": 3,
+  "t": "Wenn es abfließt",
+  "d": "Bilanz, Flächeninhalt, Rechenregeln",
+  "q": "negativ Vorzeichen Nullstelle orientierte Fläche Grenzen vertauschen",
+  "f": 4,
+  "s": [
+   "glas-3"
+  ]
+ },
+ {
+  "n": 4,
+  "t": "Der Füllstand",
+  "d": "Stammfunktion, Konstante C, Hauptsatz",
+  "q": "F(b) - F(a) Anfangswert Punkt Bedingung NEW",
+  "f": 4,
+  "s": [
+   "glas-4"
+  ]
+ },
+ {
+  "n": 5,
+  "t": "Rechnen",
+  "d": "Potenzregel, einsetzen, weitere Funktionen",
+  "q": "Integrationsregeln Potenz e-Funktion Sinus Kosinus ln",
+  "f": 4,
+  "s": [
+   "glas-5"
+  ]
+ },
+ {
+  "n": 6,
+  "t": "Zwei Kurven",
+  "d": "Fläche zwischen zwei Graphen",
+  "q": "Schnittstellen oben minus unten Zufluss Abfluss Gini",
+  "f": 4,
+  "s": [
+   "glas-6"
+  ]
+ },
+ {
+  "n": 7,
+  "t": "Matura",
+  "d": "Teil 1, Teil 2 und Fehler finden",
+  "q": "Sachaufgaben Typ 1 Typ 2 Drohne",
+  "f": 3,
+  "s": [
+   "glas-7"
+  ]
+ },
+ {
+  "n": 0,
+  "t": "Zum Üben",
+  "d": "Fehler finden und Maturaaufgaben",
+  "s": [
+   "fehlerdetektor",
+   "maturawerkstatt"
+  ]
+ },
+ {
+  "n": 0,
+  "t": "Vertiefung",
+  "d": "Über die Matura hinaus",
+  "s": [
+   "wirtschaft",
+   "typ2-speicherteich",
+   "rotationskoerper",
+   "tueftler"
+  ]
+ },
+ {
+  "n": 0,
+  "t": "Ausführlich nachlesen",
+  "d": "Die bisherigen Seiten",
+  "s": [
+   "flaeche-weg",
+   "ein-rechteck",
+   "zerlegen",
+   "summen",
+   "grenzwert",
+   "bestimmtes-integral",
+   "dx-bedeutung",
+   "experimentierflaeche",
+   "vorzeichen",
+   "nullstellen",
+   "stammfunktion-grafisch",
+   "stammfunktion-symbolisch",
+   "plus-c",
+   "spezielle-stammfunktion",
+   "bedingungen",
+   "akkumulation",
+   "hauptsatz",
+   "fb-minus-fa",
+   "bestimmt-unbestimmt",
+   "rechenwerkstatt",
+   "potenzen",
+   "weitere-funktionen",
+   "trigonometrie",
+   "flaeche-zwischen-graphen",
+   "wissenschaft",
+   "auto-motorrad"
+  ]
+ }
 ]

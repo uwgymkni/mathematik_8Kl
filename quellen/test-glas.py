@@ -1,0 +1,52 @@
+# Spielt alle 27 Ansichten der Integralstationen durch: zuerst falsch, dann richtig. Aufruf: python3 test-glas.py [Adresse]
+import asyncio,sys
+from playwright.async_api import async_playwright
+B=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8794/mathematik_8Kl/')+'mathematik8.html'
+JS=r'''async([n,v])=>{
+const G=window.GLAS, w=ms=>new Promise(r=>setTimeout(r,ms)), ruh=async()=>{ await w(40); for(let i=0;i<200&&G.laeuft();i++) await w(30); await w(60); }, log=[], $$=s=>[...document.querySelectorAll(s)];
+const tun=t=>$$('#tun button').find(b=>!b.disabled&&b.textContent.trim().startsWith(t)), kl=async t=>{ const b=tun(t); if(!b) throw Error(n+'/'+v+': Knopf fehlt: '+t+' in '+$$('#tun button').map(b=>b.textContent)); b.click(); await ruh(); };
+const satz=()=>document.querySelector('#satz').textContent, muss=(c,t)=>{ if(!c) throw Error(n+'/'+v+': '+t+' | '+satz()); }, S=()=>G.S, V=()=>G.V, da=()=>((JSON.parse(localStorage.getItem('om8g-prog')||'{}')[n]||{}).d||[]).includes(v);
+const wahl=async i=>{ const p=S().P.indexOf(i); $$('#tun .wahl button')[p].click(); await ruh(); };
+const opt=async i=>{ $$('.blatt .opt button')[S().L[S().i].P.indexOf(i)].click(); await ruh(); };
+const pad=async z=>{ String(z).replace('-','−').replace('.',',').split('').sort((a,b)=>a==='−'?1:b==='−'?-1:0).forEach(c=>$$('.pad button').find(b=>b.textContent===c).click()); $$('.pad button').find(b=>b.textContent==='Prüfen').click(); await ruh(); };
+const frage=async()=>{ const f=S().L[S().i]; let k=0;
+  if(f.o){ const r=f.r||1; for(let j=r;j<f.o.length;j++){ if(r>1&&S().wahl.length<r-1) await opt(0); await opt(j); muss(!S().ok,'falsche Option als richtig'); muss(satz().length>16,'keine Rückmeldung zu '+f.o[j]); k++; } for(let j=0;j<r;j++) if(!S().wahl.includes(j)&&!S().ok) await opt(j); }
+  else if(f.reihen){ const q=()=>$$('.blatt .reihe'); for(const [j,z] of f.reihen.entries()) for(let i=0;i<z.o.length;i++) if(i!==z.r){ q()[j].querySelectorAll('button')[i].click(); await w(5); for(const [a,b] of f.reihen.entries()) if(a!==j) q()[a].querySelectorAll('button')[b.r].click(); await ruh(); muss(!S().ok,'Zeile falsch gewertet'); k++; } f.reihen.forEach((z,j)=>{ if(!S().ok) q()[j].querySelectorAll('button')[z.r].click(); }); await ruh(); }
+  else { for(const x of Object.keys(f.f||{}).concat(f.n+1.5)){ await pad(x); muss(!S().ok,'falsche Zahl angenommen '+x); if((f.f||{})[x]) muss(document.querySelector('#satz').innerHTML.replace(/&lt;/g,'<').includes(f.f[x].slice(0,20)),'Hinweis fehlt '+x); k++; } await pad(f.n); }
+  muss(S().ok,'richtige Antwort nicht erkannt'); return k; };
+const alle=async()=>{ let k=0; for(;;){ k+=await frage(); if(S().i<S().L.length-1) await kl('Weiter'); else break; } return k; };
+const P={
+ async duell(){ for(let r=0;r<5;r++){ const e=[0,1,1,0,2][r]; await kl(['A','gleich','B'][r%2?e:(e+1)%3]); await ruh(); await w(200); await ruh(); muss(S().mB!=null,'kein Ergebnis'); const a=S().mA,b=S().mB; muss((a>b+.01?0:b>a+.01?2:1)===e,'Sieger '+a+' '+b); muss(satz().startsWith(r%2?'Richtig':'Knapp'),'Wertung'); if(r<4) await kl('Nächstes'); } },
+ async rechteck(){ for(const [b,h] of [[3,3],[6,2],[4,3],[3,4]]) V().setze(b,h); await ruh(); muss(S().gef.length===3,'3 Rechtecke'); },
+ async streifen(){ for(let i=0;i<4;i++) await kl('+'); muss(S().da===1,'12 Streifen'); await kl('Lücken'); await w(1500); muss(S().st===1,'Stapel'); await kl('+'); await kl('+'); },
+ async zeichen(){ await w(900); await ruh(); for(const k of 'sabzd'){ document.querySelector('#formel [data-t='+k+']').click(); await w(50); muss(document.querySelector('#sinn').textContent.length>9,'Sinn '+k); } },
+ async marke(){ const A=[[0,3.5],[0,4],[1,3],[3,5],[0,4]]; for(let r=0;r<5;r++){ await kl('Hahn auf'); muss(!S().fe.ok,'Start schon richtig'); await kl('Neuer'); Object.assign(S(),{a:A[r][0],b:A[r][1]}); await kl('Hahn auf'); muss(S().fe.ok&&Math.abs(S().fe.d)<1e-6,'Ziel '+S().fe.d); if(r<4) await kl('Nächste'); } },
+ async einheit(){ for(let r=0;r<5;r++){ await wahl(1); await wahl(2); await wahl(0); muss(S().ok===2,'Einheit'); if(r<4) await kl('Nächstes'); } },
+ async abfluss(){ await kl('höher'); muss(satz().includes('Dein Tipp war'),'Tipp'); await kl('Flächen'); muss(document.querySelector('#formel').textContent.includes('10'),'Fläche 10'); },
+ async lesen(){ for(let r=0;r<5;r++){ if([0,2].includes(r)){ await kl('Hahn auf'); muss(!S().ok,'Start falsch'); V().marke([6,0,11][r]); await kl('Hahn auf'); } else { await wahl(1); await wahl(2); await wahl(0); } muss(S().ok,'Aufgabe '+r); if(r<4) await kl('Weiter'); } },
+ async tricks(){ for(let r=0;r<3;r++){ await wahl(1); await wahl(2); await wahl(0); await w(300); await ruh(); muss(S().ok,'Trick'); if(r<2) await kl(['Pause','Doppelter'][r]); } },
+ async kurve(){ for(let r=0;r<4;r++){ for(const k of [1,2,0]) await kl('ABC'[S().P.indexOf(k)]); muss(S().ok,'Kurve'); if(r<3) await kl('Weiter'); } },
+ async anfang(){ for(let r=0;r<3;r++){ await kl('Hahn auf'); muss(!S().ok,'falsch'); V().marke([4,3,5][r]); await kl('Hahn auf'); muss(S().ok,'Anfang'); if(r<2) await kl('Weiter'); } },
+ async hauptsatz(){ await wahl(1); await wahl(2); await wahl(0); muss(S().c===4,'C'); await kl('−'); V().setze('b',6); V().setze('a',4); await w(50); muss(satz().includes('−2'),'negativ'); },
+ async rueck(){ const A=[[3,2],[3,3],[4,3],[1,3],[7,1],[2,2]]; for(let r=0;r<6;r++){ V().dreh(...A[r]); await ruh(); muss(S().ok,'Runde '+r); if(r<5) await kl('Weiter'); } },
+ async einsetzen(){ let k=0; for(let r=0;r<4;r++){ k+=await alle(); await ruh(); if(r<3) await kl('Nächste'); } return k; },
+ async paare(){ for(const s of [0,1]){ if(s) await kl('Weitere'); for(let i=0;i<6;i++){ const L=$$('.paare button'); L[2*S().P.indexOf(i)].click(); await w(10); $$('.paare button')[2*S().Q.indexOf((i+1)%6)+1].click(); await w(10); $$('.paare button')[2*S().P.indexOf(i)].click(); await w(10); $$('.paare button')[2*S().Q.indexOf(i)+1].click(); await w(10); } muss(S().weg.length===6,'Paare'); } },
+ async rohre(){ for(let r=0;r<3;r++){ await kl('Beide'); muss(!S().ok,'falsch'); S().z=[3,6,1][r]; await kl('Beide'); muss(S().ok,'Rohre'); if(r<2) await kl('Weiter'); } },
+ async fangen(){ await kl('Prüfen'); Object.assign(S(),{a:0,b:3}); await kl('Prüfen'); await wahl(1); await wahl(2); await wahl(0); await wahl(1); await wahl(2); await wahl(0); await w(1500); muss(S().v===-5,'verschoben'); },
+ async rechnen(){ const k=await alle(); await ruh(); await kl('Nächste'); return k+await alle(); },
+ async check(){ return alle(); }, async teil1(){ return alle(); }, async teil2(){ return alle(); },
+ async fehler(){ for(let r=0;r<5;r++){ const R=[3,0,3,2,1][r]; const b=i=>$$('.blatt .opt button')[i].click(); b((R+1)%4); await w(20); b(R); await w(20); muss(S().ok,'Fehler'); if(r<4) await kl('Weiter'); } } };
+const k=await P[v](); await ruh(); muss(da(),'nicht als geschafft gespeichert'); return k||0; }'''
+W={1:'duell rechteck streifen check',2:'zeichen marke einheit check',3:'abfluss lesen tricks check',4:'kurve anfang hauptsatz check',5:'rueck einsetzen paare check',6:'rohre fangen rechnen check',7:'teil1 teil2 fehler'}
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(); c=await b.new_context(viewport={'width':1180,'height':764},reduced_motion='reduce'); pg=await c.new_page(); er=[]; n0=0
+        pg.on('pageerror',lambda e:er.append(str(e)[:300]))
+        for n in W:
+            for v in W[n].split():
+                await pg.goto(B+f'#glas/{n}/{v}'); await pg.reload(); await pg.wait_for_timeout(900); f=pg.frames[1]
+                try: k=await f.evaluate(JS,[n,v]); n0+=k; print('ok  ',n,v,f'{k} falsche Antworten geprüft' if k else '')
+                except Exception as e: print('FEHL',n,v,str(e)[:300])
+        await pg.goto(B); await pg.wait_for_timeout(600); print(await pg.evaluate("document.querySelector('#liste')?.innerText.slice(0,300)")); await pg.screenshot(path='/tmp/start.jpg',type='jpeg',quality=85)
+        print('Skriptfehler',er,'| falsche Antworten gesamt',n0); await b.close()
+asyncio.run(main())
