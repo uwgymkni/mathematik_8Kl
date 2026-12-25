@@ -1,0 +1,1385 @@
+{
+"zufall": [
+[
+"start",
+0,
+"Start",
+"",
+""
+],
+[
+"wuerfel",
+1,
+"Würfeln",
+"Teil 1 · Zufall beschreiben",
+"Niemand weiß, was der nächste Wurf bringt. Was lässt sich trotzdem sicher sagen?"
+],
+[
+"urne",
+2,
+"Urne und Baumdiagramm",
+"Teil 1 · Zufall beschreiben",
+"Zwei Kugeln werden gezogen. Wie rechnet man mit Zufällen, die aufeinander folgen?"
+],
+[
+"galton",
+3,
+"Das Galtonbrett",
+"Teil 2 · Binomialverteilung",
+"Jede Kugel entscheidet an jedem Stift neu. Warum entsteht trotzdem jedes Mal dieselbe Form?"
+],
+[
+"nutzen",
+4,
+"Die Binomialverteilung nutzen",
+"Teil 2 · Binomialverteilung",
+"Wozu rechnet man das alles aus? Drei Fragen aus Betrieb, Verkehr und Schule."
+],
+[
+"glocke",
+5,
+"Die Glockenkurve",
+"Teil 3 · Normalverteilung",
+"Eine Füllmenge kann jeden Wert annehmen, nicht nur ganze Zahlen. Wie misst man dann Wahrscheinlichkeit?"
+],
+[
+"sigma",
+6,
+"Die Glocke nutzen",
+"Teil 3 · Normalverteilung",
+"Warum taucht ausgerechnet diese Kurve überall auf, und was fängt die Wissenschaft mit σ an?"
+],
+[
+"formel",
+7,
+"Die Formel bauen",
+"Teil 3 · Normalverteilung",
+"Die Dichte der Normalverteilung sieht kompliziert aus. Wozu ist jeder ihrer Teile da?"
+]
+],
+"integral": {
+"P": [
+[
+"I",
+"Von der Fläche zum Integral",
+"Warum man überhaupt integriert"
+],
+[
+"II",
+"Das bestimmte Integral",
+"Zeichen, Grenzen, Vorzeichen"
+],
+[
+"III",
+"Der Hauptsatz",
+"Fläche und Ableitung hängen zusammen"
+],
+[
+"IV",
+"Rechnen",
+"Regeln, Funktionen, Bedingungen"
+],
+[
+"V",
+"Anwenden",
+"Physik, Wirtschaft, Körper, Vernetzung"
+],
+[
+"VI",
+"Prüfen",
+"Fehler finden, Matura üben, tüfteln"
+]
+],
+"S": [
+[
+"flaeche-weg",
+0,
+"Fläche ist Weg",
+"Fläche = Weg",
+"Bei konstanter Geschwindigkeit entsteht der Weg als Rechteck."
+],
+[
+"ein-rechteck",
+0,
+"Ein Rechteck reicht nicht",
+"Ein Rechteck reicht nicht",
+"Drei Fahrten, vier naheliegende Höhen, kein Treffer."
+],
+[
+"zerlegen",
+0,
+"Zerlegen",
+"Zerlegen",
+"Viele schmale Rechtecke passen sich dem Graphen an."
+],
+[
+"summen",
+0,
+"Wie wählen wir die Rechtecke?",
+"Unter- und Obersumme",
+"Jede Wahl der Höhe ergibt eine andere Summe."
+],
+[
+"grenzwert",
+0,
+"Unendlich viele Rechtecke?",
+"Der Grenzwert",
+"Verfeinern, bis die Summen nicht mehr zu unterscheiden sind."
+],
+[
+"bestimmtes-integral",
+1,
+"Das bestimmte Integral",
+"Das bestimmte Integral",
+"Zwei Grenzen, eine Funktion, eine Zahl."
+],
+[
+"dx-bedeutung",
+1,
+"Was bedeutet dx?",
+"Was bedeutet dx?",
+"Aus der Streifenbreite wird ein Zeichen."
+],
+[
+"vorzeichen",
+1,
+"Integral ist nicht automatisch Fläche",
+"Integral ist nicht Fläche",
+"Unter der Achse wird abgezogen."
+],
+[
+"nullstellen",
+1,
+"Nullstellen und Flächen",
+"Nullstellen und Flächen",
+"Wer einen Flächeninhalt sucht, zerlegt an den Nullstellen."
+],
+[
+"experimentierflaeche",
+1,
+"Experimentierfläche",
+"Experimentierfläche",
+"Alles frei einstellbar, auch vertauschte Grenzen."
+],
+[
+"akkumulation",
+2,
+"Die Akkumulationsfunktion",
+"Akkumulationsfunktion",
+"Die Fläche bis x wird selbst zur Funktion."
+],
+[
+"stammfunktion-grafisch",
+2,
+"Stammfunktion grafisch entdecken",
+"Stammfunktion grafisch",
+"f gibt die Steigung von F vor. Dazu die NEW-Regel."
+],
+[
+"stammfunktion-symbolisch",
+2,
+"Stammfunktionen finden",
+"Stammfunktionen finden",
+"Rückwärts ableiten, mit dem Bild im Kopf."
+],
+[
+"plus-c",
+2,
+"Warum +C?",
+"Warum +C?",
+"Vier Funktionen, eine Ableitung."
+],
+[
+"hauptsatz",
+2,
+"Der Hauptsatz",
+"Der Hauptsatz",
+"Fläche und Ableitung fallen zusammen."
+],
+[
+"fb-minus-fa",
+2,
+"Warum F(b) − F(a)?",
+"Warum F(b) − F(a)?",
+"Das Integral misst eine Änderung."
+],
+[
+"bestimmt-unbestimmt",
+2,
+"Bestimmt oder unbestimmt?",
+"Bestimmt oder unbestimmt?",
+"Dasselbe Zeichen, zwei Bedeutungen."
+],
+[
+"rechenwerkstatt",
+3,
+"Rechenregeln",
+"Rechenregeln",
+"Drei Regeln mit Bild, dazu das Rechenschema."
+],
+[
+"potenzen",
+3,
+"Potenzen, Wurzeln und Brüche",
+"Wurzeln, Brüche, −1",
+"Erst umschreiben, dann integrieren."
+],
+[
+"weitere-funktionen",
+3,
+"Die Exponentialfunktion",
+"Die e-Funktion",
+"Sie bleibt beim Integrieren dieselbe."
+],
+[
+"trigonometrie",
+3,
+"Sinus und Cosinus",
+"Sinus und Cosinus",
+"Vier Funktionen im Kreis."
+],
+[
+"flaeche-zwischen-graphen",
+3,
+"Fläche zwischen zwei Graphen",
+"Fläche zwischen Graphen",
+"Oben minus unten."
+],
+[
+"spezielle-stammfunktion",
+3,
+"Eine spezielle Stammfunktion finden",
+"Spezielle Stammfunktion",
+"Eine Bedingung wählt eine Funktion aus der Familie."
+],
+[
+"bedingungen",
+3,
+"Vier Arten von Bedingung",
+"Vier Arten von Bedingung",
+"Nullstelle, Punkt, Messwert, Anfangsbestand."
+],
+[
+"wissenschaft",
+4,
+"Anwendungen in der Wissenschaft",
+"Physik und Naturwissenschaft",
+"Kraft, Leistung, Raten: dieselbe Bauart."
+],
+[
+"wirtschaft",
+4,
+"Anwendungen in der Wirtschaft",
+"Wirtschaft",
+"Grenzkosten, Grenzerlös und die Fläche dazwischen."
+],
+[
+"rotationskoerper",
+4,
+"Volumen von Rotationskörpern",
+"Rotationskörper",
+"Vom Kreis über die Scheibe zum Volumen."
+],
+[
+"auto-motorrad",
+4,
+"Auto gegen Motorrad",
+"Auto gegen Motorrad",
+"Geschwindigkeit, Weg und Vorsprung."
+],
+[
+"typ2-speicherteich",
+4,
+"Aufbauende Typ-2-Aufgabe",
+"Typ 2: Speicherteich",
+"Vier Punkte, Schritt für Schritt freigeschaltet."
+],
+[
+"fehlerdetektor",
+5,
+"Fehlerdetektor",
+"Fehlerdetektor",
+"Zwölf Aussagen. Welche halten?"
+],
+[
+"maturawerkstatt",
+5,
+"Maturawerkstatt",
+"Maturawerkstatt",
+"Lesen, zuordnen, deuten."
+],
+[
+"tueftler",
+5,
+"Für Tüftler",
+"Für Tüftler",
+"Fragen zum Weiterdenken."
+]
+]
+},
+"lernzettel": [
+[
+"t1",
+1,
+"Funktionen lesen",
+"Eigenschaften von Funktionen · Funktionsbegriff",
+[
+[
+"lesen",
+"Eigenschaften ablesen"
+],
+[
+"schnitt",
+"Schnittpunkte"
+],
+[
+"funktion",
+"Funktion oder nicht?"
+]
+]
+],
+[
+"t2",
+2,
+"Funktionstypen und ihre Parameter",
+"Lineare, quadratische, Polynom- und Exponentialfunktionen",
+[
+[
+"linear",
+"Linear"
+],
+[
+"quadratisch",
+"Quadratisch"
+],
+[
+"polynom",
+"Polynom: der Grad"
+],
+[
+"exponentiell",
+"Exponentiell"
+]
+]
+],
+[
+"t3",
+3,
+"Änderungsmaße",
+"absolut · relativ · Faktor · mittlere Änderungsrate",
+[
+[
+"absolut",
+"Absolute Änderung"
+],
+[
+"relativ",
+"Relative Änderung"
+],
+[
+"faktor",
+"Änderungsfaktor"
+],
+[
+"rate",
+"Mittlere Änderungsrate"
+]
+]
+],
+[
+"t4",
+4,
+"Von der Sekante zur Tangente",
+"Änderungsmaße · Differentialquotient",
+[
+[
+"sekante",
+"Sekante wird Tangente"
+],
+[
+"mikroskop",
+"Funktionenmikroskop"
+],
+[
+"tangente",
+"Tangente aufstellen"
+],
+[
+"tacho",
+"Section Control und Tacho"
+]
+]
+],
+[
+"t5",
+5,
+"<span class=\"m\">f</span>, <span class=\"m\">f′</span> und <span class=\"m\">f″</span> lesen",
+"Kurvendiskussion · Ableitungen lesen",
+[
+[
+"new",
+"NEW"
+],
+[
+"mono",
+"Monotonie"
+],
+[
+"kruemm",
+"Krümmung"
+],
+[
+"zeichnen",
+"f′ selbst skizzieren"
+]
+]
+],
+[
+"t6",
+6,
+"Polynomfunktionen aus Bedingungen",
+"Text → Gleichungen → Technologie → Probe",
+[
+[
+"uebersetzen",
+"Text übersetzen"
+],
+[
+"falle",
+"Die Wendepunkt-Falle"
+],
+[
+"raum",
+"Im Raum der Koeffizienten"
+]
+]
+],
+[
+"t7",
+7,
+"Stammfunktion",
+"Integrieren als Umkehrung des Ableitens",
+[
+[
+"familie",
+"Familie F + C"
+],
+[
+"punkt",
+"Durch einen Punkt"
+],
+[
+"regeln",
+"Integrationsregeln"
+]
+]
+],
+[
+"t8",
+8,
+"Bestimmtes Integral und Fläche",
+"Ober- und Untersumme · Hauptsatz · Flächen",
+[
+[
+"summen",
+"Ober- und Untersumme"
+],
+[
+"bilanz",
+"Integral = Bilanz"
+],
+[
+"flaeche",
+"Flächeninhalt"
+],
+[
+"zwei",
+"Zwischen zwei Graphen"
+],
+[
+"regeln",
+"Rechenregeln"
+]
+]
+],
+[
+"t9",
+9,
+"Integral im Sachzusammenhang",
+"Weg aus Geschwindigkeit · Menge aus Zuflussrate",
+[
+[
+"weg",
+"Weg aus Geschwindigkeit"
+],
+[
+"wasser",
+"Menge aus Zuflussrate"
+]
+]
+]
+],
+"huette": {
+"K": [
+[
+"n1",
+"Der Forellenteich",
+"Zufluss, Abfluss und Wassermenge in einem Becken",
+[
+3,
+4,
+5
+],
+6
+],
+[
+"n2",
+"Abfahrt vom Zirbitzkogel",
+"Beschleunigung, Geschwindigkeit, Weg und Arbeit",
+[
+2,
+3,
+5
+],
+6
+],
+[
+"n3",
+"Ein Atemzug",
+"Spirometrie: Durchflussrate und Luftvolumen der Lunge",
+[
+2,
+4,
+5
+],
+6
+],
+[
+"n4",
+"Beim Heurigen",
+"ein Glas als Rotationskörper · über die Matura hinaus",
+[
+6
+],
+6
+]
+],
+"T": [
+[
+3,
+3,
+7
+],
+[
+3,
+3,
+7
+],
+[
+3,
+3,
+7
+],
+[
+3,
+3,
+7
+],
+[
+3,
+3,
+7
+],
+[
+3,
+4,
+4
+]
+],
+"n": 6,
+"h": [
+[
+"Ober- und Untersumme",
+"Flächen mit Rechtecken einschachteln"
+],
+[
+"Stammfunktion",
+"F′ = f, unbestimmtes Integral, Konstante C"
+],
+[
+"Bestimmtes Integral",
+"F(b) − F(a), Rechenregeln, Integral am Graphen"
+],
+[
+"Integral und Fläche",
+"Flächenbilanz, Flächeninhalt, Fläche zwischen zwei Graphen"
+],
+[
+"Integral im Kontext",
+"Weg, Wassermenge, Arbeit: Änderungsraten aufsummieren"
+],
+[
+"Volumen und RotationVertiefung",
+"Rotationskörper, Querschnitte, Mittelwert · über die Matura hinaus"
+]
+],
+"z": true,
+"I": [
+[
+"s1",
+"s2",
+"s3",
+"s4",
+"s5",
+"s6",
+"s7",
+"s8",
+"s9",
+"s10",
+"s11",
+"s12",
+"s13"
+],
+[
+"t1",
+"t2",
+"t3",
+"t4",
+"t5",
+"t6",
+"t7",
+"t8",
+"t9",
+"t10",
+"t11",
+"t12",
+"t13"
+],
+[
+"i1",
+"i2",
+"i3",
+"i4",
+"i5",
+"i6",
+"i7",
+"i8",
+"i9",
+"i10",
+"i11",
+"i12",
+"i13"
+],
+[
+"a1",
+"a2",
+"a3",
+"a4",
+"a5",
+"a6",
+"a7",
+"a8",
+"a9",
+"a10",
+"a11",
+"a12",
+"a13"
+],
+[
+"w1",
+"w2",
+"w3",
+"w4",
+"w5",
+"w6",
+"w7",
+"w8",
+"w9",
+"w10",
+"w11",
+"w12",
+"w13"
+],
+[
+"r1",
+"r2",
+"r3",
+"r4",
+"r5",
+"r6",
+"r7",
+"r8",
+"r9",
+"r10",
+"r11"
+]
+],
+"P": [
+[
+"n1a",
+"n1b",
+"n1c",
+"n1d",
+"n1e",
+"n1f"
+],
+[
+"n2a",
+"n2b",
+"n2c",
+"n2d",
+"n2e",
+"n2f"
+],
+[
+"n3a",
+"n3b",
+"n3c",
+"n3d",
+"n3e",
+"n3f"
+],
+[
+"n4a",
+"n4b",
+"n4c",
+"n4d",
+"n4e",
+"n4f"
+]
+]
+},
+"t2": [
+[
+"a1",
+1,
+"Wasserzufluss in einen Speicher",
+"Zuflussrate und Wassermenge",
+1,
+[
+"a1-1",
+"a1-2",
+"a1-3",
+"a1-4",
+"a1-5",
+"a1-6"
+]
+],
+[
+"a2",
+2,
+"Bewegung eines Lieferroboters",
+"Geschwindigkeit und Weg",
+1,
+[
+"a2-1",
+"a2-2",
+"a2-3",
+"a2-4",
+"a2-5",
+"a2-6"
+]
+],
+[
+"a3",
+3,
+"Medikamentenabbau",
+"Abbaurate und Wirkstoffmenge",
+1,
+[
+"a3-1",
+"a3-2",
+"a3-3",
+"a3-4",
+"a3-5",
+"a3-6"
+]
+],
+[
+"a4",
+4,
+"Planung eines Regenrückhaltebeckens",
+"Parameter aus einer Integralgleichung",
+1,
+[
+"a4-1",
+"a4-2",
+"a4-3",
+"a4-4",
+"a4-5",
+"a4-6"
+]
+],
+[
+"a5",
+5,
+"Besucherströme im Museum",
+"Eintrittsrate",
+2,
+[
+"a5-1",
+"a5-2",
+"a5-3",
+"a5-4",
+"a5-5"
+]
+],
+[
+"a6",
+6,
+"Stromverbrauch eines Betriebs",
+"Leistung und Energie",
+2,
+[
+"a6-1",
+"a6-2",
+"a6-3",
+"a6-4",
+"a6-5"
+]
+],
+[
+"a7",
+7,
+"Abbau eines Wirkstoffs",
+"Konzentration und uneigentliches Integral",
+2,
+[
+"a7-1",
+"a7-2",
+"a7-3",
+"a7-4",
+"a7-5"
+]
+],
+[
+"a8",
+8,
+"Regenrückhaltebecken",
+"Zufluss, Abfluss, Parameter",
+2,
+[
+"a8-1",
+"a8-2",
+"a8-3",
+"a8-4",
+"a8-5"
+]
+],
+[
+"a9",
+9,
+"Weg-Zeit-Modell mit Umkehraufgabe",
+"Parameter einer linearen Geschwindigkeit",
+2,
+[
+"a9-1",
+"a9-2",
+"a9-3",
+"a9-4",
+"a9-5"
+]
+],
+[
+"a10",
+10,
+"Lineare Zuflussrate: Parameter bestimmen",
+"Gleichungssystem mit Integral",
+2,
+[
+"a10-1",
+"a10-2",
+"a10-3",
+"a10-4",
+"a10-5"
+]
+],
+[
+"a11",
+11,
+"Exponentielle Abkühlung: Parameter bestimmen",
+"Exponentialmodell und Integral",
+2,
+[
+"a11-1",
+"a11-2",
+"a11-3",
+"a11-4",
+"a11-5"
+]
+],
+[
+"a12",
+12,
+"Quadratische Zuflussrate: Drei Parameter",
+"Gleichungssystem mit Ableitung und Integral",
+2,
+[
+"a12-1",
+"a12-2",
+"a12-3",
+"a12-4",
+"a12-5"
+]
+],
+[
+"a13",
+13,
+"Höhenprofil einer Bahn",
+"Steigung, Extrem- und Wendestellen",
+3,
+[
+"a13-1",
+"a13-2",
+"a13-3",
+"a13-4",
+"a13-5",
+"a13-6"
+]
+],
+[
+"a14",
+14,
+"Produktionskosten",
+"Grenzkosten und Durchschnittskosten",
+3,
+[
+"a14-1",
+"a14-2",
+"a14-3",
+"a14-4",
+"a14-5",
+"a14-6"
+]
+],
+[
+"a15",
+15,
+"Funktionsgleichung rekonstruieren",
+"Kubische Funktion aus Bedingungen",
+3,
+[
+"a15-1",
+"a15-2",
+"a15-3",
+"a15-4",
+"a15-5",
+"a15-6"
+]
+],
+[
+"a16",
+16,
+"Bewegung eines Fahrzeugs",
+"Weg, Geschwindigkeit, Beschleunigung",
+3,
+[
+"a16-1",
+"a16-2",
+"a16-3",
+"a16-4",
+"a16-5",
+"a16-6"
+]
+],
+[
+"a17",
+17,
+"Aussagen zu Ableitungen",
+"Ableitung, Krümmung, Monotonie",
+4,
+[
+"a17-1",
+"a17-2",
+"a17-3",
+"a17-4"
+]
+],
+[
+"a18",
+18,
+"Ableitung und Aussage",
+"Quadratische Funktion, Tangente",
+4,
+[
+"a18-1",
+"a18-2",
+"a18-3",
+"a18-4"
+]
+],
+[
+"a19",
+19,
+"Parameter und Tangente",
+"Quadratische Funktion mit Bedingungen",
+4,
+[
+"a19-1",
+"a19-2",
+"a19-3",
+"a19-4"
+]
+],
+[
+"a20",
+20,
+"Grapheninformationen deuten",
+"Extremstellen und Krümmung",
+4,
+[
+"a20-1",
+"a20-2",
+"a20-3",
+"a20-4"
+]
+],
+[
+"a21",
+21,
+"Tarifmodell für einen Lieferdienst",
+"Lineares Modell aus zwei Werten",
+5,
+[
+"a21-1",
+"a21-2",
+"a21-3",
+"a21-4",
+"a21-5",
+"a21-6"
+]
+],
+[
+"a22",
+22,
+"Abkühlung eines Getränks",
+"Exponentialmodell mit Umgebungstemperatur",
+5,
+[
+"a22-1",
+"a22-2",
+"a22-3",
+"a22-4",
+"a22-5",
+"a22-6"
+]
+],
+[
+"a23",
+23,
+"Zwei Wachstumsmodelle",
+"Linear und exponentiell im Vergleich",
+5,
+[
+"a23-1",
+"a23-2",
+"a23-3",
+"a23-4",
+"a23-5",
+"a23-6"
+]
+],
+[
+"a24",
+24,
+"Exponentialmodell rekonstruieren",
+"Verdopplungszeit und Änderungsrate",
+5,
+[
+"a24-1",
+"a24-2",
+"a24-3",
+"a24-4",
+"a24-5",
+"a24-6"
+]
+],
+[
+"a25",
+25,
+"Lineare Modelle vergleichen",
+"Zwei Tarife, Schnittpunkt",
+6,
+[
+"a25-1",
+"a25-2",
+"a25-3",
+"a25-4"
+]
+],
+[
+"a26",
+26,
+"Exponentielle Abnahme",
+"Abnahmefaktor und Halbwertszeit",
+6,
+[
+"a26-1",
+"a26-2",
+"a26-3",
+"a26-4"
+]
+],
+[
+"a27",
+27,
+"Parameter eines Wachstumsmodells",
+"Exponentialfunktion aus zwei Werten",
+6,
+[
+"a27-1",
+"a27-2",
+"a27-3",
+"a27-4"
+]
+],
+[
+"a28",
+28,
+"Linear oder exponentiell?",
+"Modell aus einer Messreihe",
+6,
+[
+"a28-1",
+"a28-2",
+"a28-3",
+"a28-4"
+]
+]
+],
+"glockner": {
+"K": [
+[
+"n1",
+"Die Gletscherbahn",
+"Saisonkarten in der Gondel: Baumdiagramm, Binomialverteilung, Gegenereignis",
+[
+1,
+3,
+4
+],
+6
+],
+[
+"n2",
+"Die überbuchte Hütte",
+"Reservierungen, die nicht erscheinen: Binomialverteilung, Erwartungswert, Näherung",
+[
+2,
+4,
+6
+],
+6
+],
+[
+"n3",
+"Murmeltiere im Nationalpark",
+"Masse vor dem Winterschlaf: Normalverteilung, Quantil, Binomialverteilung",
+[
+4,
+5,
+6
+],
+6
+],
+[
+"n4",
+"Joghurt aus dem Mölltal",
+"Füllmengen prüfen: Normalverteilung, Parameter, Binomialverteilung, Näherung",
+[
+3,
+4,
+5,
+6
+],
+6
+]
+],
+"T": [
+[
+3,
+3,
+7
+],
+[
+3,
+3,
+7
+],
+[
+3,
+3,
+7
+],
+[
+3,
+3,
+7
+],
+[
+3,
+3,
+7
+],
+[
+3,
+3,
+7
+]
+],
+"n": 6,
+"h": [
+[
+"Wahrscheinlichkeit",
+"Laplace, Gegenereignis, Baumdiagramm, Vierfeldertafel · Wiederholung"
+],
+[
+"Zufallsgrößen",
+"Verteilung, Erwartungswert, Varianz und Standardabweichung"
+],
+[
+"Binomialverteilung",
+"Bernoulli-Kette, Binomialkoeffizient, P(X = k)"
+],
+[
+"Binomialverteilung anwenden",
+"höchstens und mindestens, μ = n · p, σ, „mindestens einmal“"
+],
+[
+"Normalverteilung",
+"Dichtefunktion, μ und σ, Fläche als Wahrscheinlichkeit, σ-Regeln"
+],
+[
+"Normalverteilung anwenden",
+"Wahrscheinlichkeiten, Quantile, Parameter, Näherung für die Binomialverteilung"
+]
+],
+"z": true,
+"I": [
+[
+"w1",
+"w2",
+"w3",
+"w4",
+"w5",
+"w6",
+"w7",
+"w8",
+"w9",
+"w10",
+"w11",
+"w12",
+"w13"
+],
+[
+"z1",
+"z2",
+"z3",
+"z4",
+"z5",
+"z6",
+"z7",
+"z8",
+"z9",
+"z10",
+"z11",
+"z12",
+"z13"
+],
+[
+"b1",
+"b2",
+"b3",
+"b4",
+"b5",
+"b6",
+"b7",
+"b8",
+"b9",
+"b10",
+"b11",
+"b12",
+"b13"
+],
+[
+"a1",
+"a2",
+"a3",
+"a4",
+"a5",
+"a6",
+"a7",
+"a8",
+"a9",
+"a10",
+"a11",
+"a12",
+"a13"
+],
+[
+"n1",
+"n2",
+"n3",
+"n4",
+"n5",
+"n6",
+"n7",
+"n8",
+"n9",
+"n10",
+"n11",
+"n12",
+"n13"
+],
+[
+"r1",
+"r2",
+"r3",
+"r4",
+"r5",
+"r6",
+"r7",
+"r8",
+"r9",
+"r10",
+"r11",
+"r12",
+"r13"
+]
+],
+"P": [
+[
+"n1a",
+"n1b",
+"n1c",
+"n1d",
+"n1e",
+"n1f"
+],
+[
+"n2a",
+"n2b",
+"n2c",
+"n2d",
+"n2e",
+"n2f"
+],
+[
+"n3a",
+"n3b",
+"n3c",
+"n3d",
+"n3e",
+"n3f"
+],
+[
+"n4a",
+"n4b",
+"n4c",
+"n4d",
+"n4e",
+"n4f"
+]
+]
+}
+}

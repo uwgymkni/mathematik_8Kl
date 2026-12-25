@@ -1,0 +1,24 @@
+/* ===== 8. Klasse: ein Aussehen für alle sechs Module ===== */
+:root,:root[data-theme="light"]{--bg:#ECEFF2!important;--panel:#FBFCFD!important;--panel-2:#F0F3F6!important;--ink:#0F1E2E!important;--ink-2:#42566A!important;--ink-3:#66798A!important;--line:#C9D3DA!important;--line-2:#DDE4E9!important;
+  --rail:#FBFCFD!important;--soft:#F0F3F6!important;--ink2:#42566A!important;--ink3:#66798A!important;--rule:#D3DBE1!important}
+:root[data-theme="dark"]{--bg:#0C151D!important;--panel:#14212C!important;--panel-2:#1A2A37!important;--ink:#E4ECF0!important;--ink-2:#A9B8C3!important;--ink-3:#8598A6!important;--line:#2C4050!important;--line-2:#223441!important;
+  --rail:#14212C!important;--soft:#1A2A37!important;--ink2:#A9B8C3!important;--ink3:#8598A6!important;--rule:#2C4050!important}
+:root{--ui:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;--sans:var(--ui)!important;--ff-ui:var(--ui)!important;--serif:"Source Serif 4",Georgia,serif!important;--ff-serif:var(--serif)!important;--math:"Source Serif 4","STIX Two Math","Cambria Math",Georgia,serif!important;--topH:0px!important;padding-top:0!important}
+html{background:var(--bg)}
+/* Eigene Leisten der Module: ersetzt durch die gemeinsame */
+body>header.top,body>.topbar,body>.rail,.app>.rail,main>.top,.scrim{display:none!important}
+.app,body:has(>main>.view){grid-template-columns:minmax(0,1fr)!important}
+body,body.nar{--stick:14px!important}
+/* Überschriften, Vorzeile, Knöpfe */
+.kicker,.st-kicker,.tkick{font:600 calc(.95rem*var(--z,1))/1.3 var(--ui)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink-2,var(--ink2))!important}
+.view>h1,.stagehead .sh1,.st-title,.ov-title,.hd h1,.thead h1{font-family:var(--ui)!important;font-weight:800!important;font-size:calc(clamp(1.75rem,3.3vw,2.5rem)*var(--z,1))!important;line-height:1.06!important;letter-spacing:-.03em!important}
+.btn,.pbtn,.fchip,.prechip,.kind{border-radius:12px!important}.top .view,.seg{border-radius:14px!important}.seg>*{border-radius:11px!important}
+@media print{html{background:#fff}}
+/* Hauptaussage: überall dieselbe Tafel */
+.kern{background:#0D4F5C!important;border:0!important;border-radius:16px!important;color:#F1F6F7!important}.kern::after{display:none!important}
+.kern .kk{text-transform:none!important;letter-spacing:0!important;color:#A9DDE6!important;font:650 .84rem/1 var(--ui)!important}.kern .kh,.kern .kh b{color:#fff!important}
+.pg-kern{margin:0 0 26px;padding:20px 26px 22px}.pg-kern .kk{display:block;margin-bottom:9px}.pg-kern .kh{margin:0;font:750 clamp(1.2rem,2.1vw,1.62rem)/1.24 var(--ui);letter-spacing:-.018em;text-wrap:balance}
+.tafel .kern{padding:15px 22px 17px!important}.tafel .kern .kh{font-size:clamp(1.12rem,1.9vw,1.5rem)!important}
+/* Kleine Vorzeilen in normaler Schreibung */
+.act,.altw,.angabe .alab,.angabe .lab,.angabe h3,.badge,.bridge small,.fbox .fh,.foldwrap>.lbl,.ggb-h,.hchip,.lbl,.merk b.h,.merke .mk,.model b.h,.notesbox>b,.ovp .oh,.predict .q::before,.prelab,.ptag,.qitem .mk,.rgrp,.sheet .shh .sk,.tour .n,.vid small,.xcard .xk,.xlab,.xtag,table.tbl th{text-transform:none!important;letter-spacing:0!important}
+.pxhome .go{border-radius:12px!important}
