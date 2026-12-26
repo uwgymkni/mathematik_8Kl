@@ -46,7 +46,8 @@ stationen(7, 'Matura', {
     { id: 'teil2', t: 'Teil 2', blatt: 1, regie: 'Eine lange Aufgabe. Das Glas zeigt am Schluss die Höhe der Drohne. Gute Anschlussfrage: Warum ist das Integral null und der Weg trotzdem 32 m?',
       an() { fragen(DROHNE, { zu: 0, kette: `Eine Drohne fliegt senkrecht: ${M('<i>v</i>(<i>t</i>) = 6<i>t</i> − 1,5<i>t</i><sup>2</sup>')} in m/s, 0 ≤ t ≤ 6`, fig: p => { const K = koord({ x: [0, 6], y: [-18, 8], ys: 6, r: [36, 20, 284, 190], xu: 0 }, p); flaeche(K, DRO.z, 0, 6); K.achsen(); kurve(K, DRO.z); el('text', { x: 42, y: 14, x_: 'v in m/s, t in s' }, p); }, schluss() { V.flug(); } }); },
       flug() { fliess({ a: 0, b: 6, rate: DRO.z, hoehe: t => 3 + DRO.Z(t), ende() { S.zu = 1; fertig(); neu(); } }); }, soll: () => 3, glas: () => ({ skala: 'm', marken: [[3, 'Balkon']].concat(S.zu || lauf && S.t > 4 ? [[19, '19 m', '#A3243B']] : []), ein: 0, aus: 0 }),
-      fuss() { if (S.ok && S.i === 5) return { tun: S.zu ? [['Flug noch einmal', () => V.flug()], { um: [['Von vorn', () => zeig(V), 0]] }] : [], satz: S.txt, klein: 'Der Wasserspiegel ist die Höhe der Drohne.' }; return { tun: S.ok ? [['Weiter', weiter]] : [], satz: S.txt || `Frage ${S.i + 1} von 6`, klein: S.txt ? '' : 'Links wächst die Lösung mit.' }; } },
-    FEHLERBLATT(FEHLER)
+      fuss() { if (S.ok && S.i === 5) return { tun: S.zu ? [['Noch einmal'], { um: [['Flug wiederholen', () => V.flug(), 0]] }] : [], satz: S.txt, klein: 'Der Wasserspiegel ist die Höhe der Drohne.' }; return { tun: S.ok ? [['Weiter', weiter]] : [], satz: S.txt || `Frage ${S.i + 1} von 6`, klein: S.txt ? '' : 'Links wächst die Lösung mit.' }; } },
+    FEHLERBLATT(FEHLER),
+    SATZBLATT(SAETZE, 'Das Deuten in Worten kostet bei der Reifeprüfung die meisten Punkte. Die Sätze 3 und 4 zuerst auf Papier schreiben und zu zweit vergleichen, dann erst eintippen.')
   ]
 });

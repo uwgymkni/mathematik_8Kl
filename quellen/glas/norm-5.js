@@ -37,7 +37,8 @@ stationen('n5', 'Matura', {
     TEIL1BLATT(NTEIL1),
     { id: 'teil2', t: 'Teil 2', blatt: 1, regie: 'Der Kaffeeautomat eignet sich als gemeinsames Beispiel für die Tafel. Bei Frage 5 zuerst schätzen lassen, in welche Richtung μ wandern muss.',
       an() { fragen(TASSEN, { kette: 'Kaffeeautomat: Menge X je Becher, normalverteilt, μ = 150 ml, σ = 5 ml', fig: p => { const N = S.i + S.ok > 4 ? NV(145, 5) : TASSE, G = [[145, 155], [160, 167], [160, 167], [133, 143.6], [160, 167], [160, 167]][S.i], K = koord({ glocke: 1, x: [133, 167], y: [0, .088], xs: 5, rand: 0, r: [10, 8, 280, 176] }, p); zwischen(K, N.z, () => 0, G[0], G[1], 'url(#wp)'); K.achsen(); kurve(K, N.z); senk(K, 160, 0, .082, { stroke: 'var(--rubin)', 'stroke-dasharray': '5 5' }); } }); }, soll: () => 20 * (S.i + S.ok) / 6, glas: () => ({ skala: '-' }),
-      fuss() { if (S.ok && S.i === 5) return { tun: [['Von vorn', () => zeig(V)]], satz: S.txt, klein: `${S.auf} von 6 auf Anhieb richtig.` }; return { tun: S.ok ? [['Weiter', weiter]] : [], satz: S.txt || `Frage ${S.i + 1} von 6`, klein: S.txt ? '' : 'Rot gestrichelt: der Becherrand bei 160 ml.' }; } },
-    FEHLERBLATT(NFEHLER)
+      fuss() { if (S.ok && S.i === 5) return { tun: [['Noch einmal']], satz: S.txt, klein: `${S.auf} von 6 auf Anhieb richtig.` }; return { tun: S.ok ? [['Weiter', weiter]] : [], satz: S.txt || `Frage ${S.i + 1} von 6`, klein: S.txt ? '' : 'Rot gestrichelt: der Becherrand bei 160 ml.' }; } },
+    FEHLERBLATT(NFEHLER),
+    SATZBLATT(NSAETZE, 'Bei jedem Satz auf den Anteil und auf den Bereich zeigen lassen. Beim letzten fragen: Wie heißt der Satz, wenn er mit „90 %“ beginnt?')
   ]
 });

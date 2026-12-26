@@ -13,6 +13,7 @@ stationen(1, 'Wie viel ist drin?', {
   mehr: 'Bei gleichmäßigem Zufluss rechnet man Höhe mal Breite: 3 Liter pro Minute · 4 Minuten = 12 Liter. Ändert sich der Zufluss, zerlegt man die Zeit in schmale Streifen. Die Untersumme nimmt in jedem Streifen den kleinsten Wert, die Obersumme den größten. Die wahre Menge liegt dazwischen.',
   neu: ['Neugierig?', 'Archimedes hat im 3. Jahrhundert vor Christus den Kreis zwischen Vielecke mit 96 Ecken gesperrt und so π auf zwei Kommastellen eingegrenzt. Einschachteln von innen und außen ist also über 2200 Jahre alt, nur das Wasserglas ist neu.'],
   v: [
+    HAND,
     { id: 'duell', t: 'Duell', regie: 'Vor jedem Duell abstimmen lassen, dann erst antippen. Frage dazu: „Woran erkennt man die Menge im Bild?“ Beim letzten Duell tippen die meisten auf A, weil der Gipfel höher ist.',
       an() { Object.assign(S, { r: 0, wahl: null, auf: 0, mA: null, mB: null, wer: '' }); }, soll: () => S.mB == null ? 0 : S.mB,
       glas: () => ({ marken: [S.mA != null && [S.mA, `A ${zahl(S.mA)} l`, '#A3243B'], S.mB != null && [S.mB, `B ${zahl(S.mB)} l`]].filter(Boolean) }),

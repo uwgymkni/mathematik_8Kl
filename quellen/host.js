@@ -192,7 +192,7 @@ $$('#farbe button').forEach(b => b.onclick = () => { TH = b.dataset.t; LS.set('o
 $('#vollz').hidden = !document.fullscreenEnabled; $('#voll').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); }; addEventListener('fullscreenchange', setz);
 const lo = $('#loesch'); lo.onclick = () => {
   if (!lo.dataset.ja) { lo.dataset.ja = 1; lo.textContent = 'Wirklich alles löschen?'; setTimeout(() => { delete lo.dataset.ja; lo.textContent = 'Löschen'; }, 4000); return; }
-  try { Object.keys(localStorage).filter(k => /^(om-nv2-|om-i3-|omlz-|om-huettentour-8-|om-glocknerrunde-8-|om-integral-t2-|om-probesa8-|om8-last|om8i-|om8g-)/.test(k) && !/(theme|fz|-z|mode)$/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (_) { }
+  try { Object.keys(localStorage).filter(k => /^(om-nv2-|om-i3-|omlz-|om-huettentour-8-|om-glocknerrunde-8-|om-integral-t2-|om-probesa8-|om8-last|om8i-|om8g-)/.test(k) && !/(theme|fz|-z|mode)$/.test(k)).forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('om8g-s'); } catch (_) { }
   delete lo.dataset.ja; lo.textContent = 'Löschen'; ein.close(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); zuhause();
 };
 [st, ein].forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));

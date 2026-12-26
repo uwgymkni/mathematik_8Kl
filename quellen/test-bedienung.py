@@ -9,7 +9,7 @@ async def main():
         fr=lambda:[f for f in pg.frames if f.url.startswith('blob:')][-1]
         h=lambda: pg.evaluate('location.hash')
         await pg.goto(U); await w()
-        await pg.click('#los'); await w(900); ok('Start -> erste Station', await h()=='#glas/1/duell')
+        await pg.click('#los'); await w(900); ok('Start -> erste Station', await h()=='#glas/1/hand')
         await fr().click('#vor'); await w(1500); ok('Nächste Station, Adresse folgt', await h()=='#glas/2/zeichen'); ok('Ort folgt','Das Zeichen' in await pg.inner_text('#ort')); await fr().click('.tabs button >> nth=2'); await w(); ok('Ansicht in der Adresse', await h()=='#glas/2/einheit')
         await pg.evaluate("location.hash='schritt/summen/3'"); await w(1200); ok('Alte Adresse führt zu Station 1', (await h()).startswith('#glas/1')); await pg.click('#ansicht [data-m=L]'); await w(1500); ok('Regie als Lehrperson', await fr().inner_text('#merk')=='Regie'); await pg.click('#ansicht [data-m=S]'); await w(1200)
         await pg.evaluate("location.hash='wiederholen'"); await w(400); ok('Wiederholen sichtbar', await pg.is_visible('#wied')); ok('Drei Themen', await pg.locator('#wl section').count()==3); await pg.click('#wl button >> nth=0'); await w(1500); ok('Wiederholen -> Tafel 1', (await h()).startswith('#lernzettel/t1')); await pg.evaluate("location.hash='integral/ein-rechteck'"); await w(1200)

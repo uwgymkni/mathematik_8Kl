@@ -3,8 +3,8 @@
   "n": 1,
   "t": "Wie viel ist drin?",
   "d": "Rate mal Zeit, Untersumme und Obersumme",
-  "q": "Fläche Weg Streifen Untersumme Obersumme Riemann Archimedes",
-  "f": 4,
+  "q": "Fläche Weg Streifen Untersumme Obersumme Riemann Archimedes Hahn Hand Zufluss steuern",
+  "f": 5,
   "s": [
    "glas-1"
   ]
@@ -34,7 +34,7 @@
   "t": "Der Füllstand",
   "d": "Stammfunktion, Konstante C, Hauptsatz",
   "q": "F(b) - F(a) Anfangswert Punkt Bedingung NEW",
-  "f": 4,
+  "f": 5,
   "s": [
    "glas-4"
   ]
@@ -62,9 +62,9 @@
  {
   "n": 7,
   "t": "Matura",
-  "d": "Teil 1, Teil 2 und Fehler finden",
-  "q": "Sachaufgaben Typ 1 Typ 2 Drohne",
-  "f": 3,
+  "d": "Teil 1, Teil 2, Fehler finden, in Worten",
+  "q": "Sachaufgaben Typ 1 Typ 2 Drohne Interpretieren Sachzusammenhang Deutung Satz",
+  "f": 4,
   "s": [
    "glas-7"
   ]
@@ -75,8 +75,8 @@
   "h": "n1",
   "t": "Die Glocke",
   "d": "Dichtefunktion, Fläche, μ und σ",
-  "q": "Normalverteilung Gauß Dichte Erwartungswert Standardabweichung Wendestelle",
-  "f": 4,
+  "q": "Normalverteilung Gauß Dichte Erwartungswert Standardabweichung Wendestelle Stoppuhr eigene Glocke Versuch",
+  "f": 5,
   "s": [
    "glas-n1"
   ]
@@ -122,9 +122,9 @@
   "k": "n",
   "h": "n5",
   "t": "Matura",
-  "d": "Teil 1, Teil 2 und Fehler finden",
-  "q": "Typ 1 Typ 2 Kaffeeautomat WS 3.4 WS 3.5",
-  "f": 3,
+  "d": "Teil 1, Teil 2, Fehler finden, in Worten",
+  "q": "Typ 1 Typ 2 Kaffeeautomat WS 3.4 WS 3.5 Interpretieren Deutung Satz",
+  "f": 4,
   "s": [
    "glas-n5"
   ]
