@@ -2284,7 +2284,7 @@ var CH=[
   {n:3,t:"Binomialverteilung",s:"Bernoulli-Kette, Binomialkoeffizient, P(X = k)",peak:"Bernoullihorn"},
   {n:4,t:"Binomialverteilung anwenden",s:"höchstens und mindestens, μ = n · p, σ, „mindestens einmal“",peak:"Trefferkamm"},
   {n:5,t:"Normalverteilung",s:"Dichtefunktion, μ und σ, Fläche als Wahrscheinlichkeit, σ-Regeln",peak:"Wendekogel"},
-  {n:6,t:"Normalverteilung anwenden",s:"Wahrscheinlichkeiten, Quantile, Parameter, Näherung für die Binomialverteilung",peak:"Großglockner"}
+  {n:6,t:"Normalverteilung anwenden",s:"Wahrscheinlichkeiten, Quantile, Parameter",peak:"Großglockner"}
 ];
 var TASKS=[], GEN={};
 var NOHELP=[];
@@ -3481,7 +3481,6 @@ TG("n13",5,"X","n.offen","Genau 180 cm?",{i:0});
 
 /* ══════════ Etappe 6 · Normalverteilung anwenden ══════════ */
 var R_MERK="Mit Technologie: "+M("P(X <= a)")+" ist die Fläche links von "+M("a")+", "+M("P(X >= b) = 1 - P(X <= b)")+", "+M("P(a <= X <= b) = P(X <= b) - P(X <= a)")+". Umgekehrt liefert die inverse Normalverteilung (Quantil) zu einer Wahrscheinlichkeit "+M("p")+" die Stelle "+M("x")+" mit "+M("P(X <= x) = p")+".";
-var AP_MERK="Ist "+M("X")+" binomialverteilt und "+M("σ = sqrt(n * p * (1 - p))")+" genügend groß (Faustregel "+M("σ^2 > 9")+"), kann man "+M("X")+" näherungsweise durch eine Normalverteilung mit "+M("μ = n * p")+" und demselben "+M("σ")+" beschreiben.";
 function rnd(v,d){ return Math.round(v/d)*d; }
 function nVal(N,k){ return r4(rnd(N.mu+k*N.s,N.c.d)); }
 
@@ -3550,19 +3549,6 @@ G("r.sigma",6,"M","Standardabweichung bestimmen",function(o){
     sol:{viz:normViz(N.mu,s),merk:"Standardisieren: "+M("z = {x - μ/σ}")+". Ist "+M("z")+" bekannt, löst man nach "+M("σ")+" auf.",steps:[{t:"",m:M("z ≈ "+num(z,4))},{t:"",m:M("σ = {"+num(a)+" - "+num(N.mu)+"/"+num(z,4)+"} ≈ "+num(s,2)),a:function(V){ nShade(V,N.mu,s,-1e9,a,"--dx"); }}]}};
 });
 
-/* ---------- Normalapproximation ---------- */
-G("r.approx",6,"M","Binomial durch Normal ersetzen",function(o){
-  var n=o&&o.n||pick([100,200,400]), p=o&&o.p||pick([.2,.3,.4,.5]), mu=n*p, sd=bsd(n,p), k=Math.round(mu-pick([.5,1,1.5])*sd);
-  var ex=bcdf(n,p,k), a1=ncdf(k,mu,sd), a2=ncdf(k+.5,mu,sd), lo=Math.min(ex,a1,a2)-.006, hi=Math.max(ex,a1,a2)+.006;
-  return {fmt:"input",q:"Die Zufallsgröße "+M("X")+" ist binomialverteilt mit "+M("n = "+n)+" und "+M("p = "+num(p))+". Berechne "+M("μ")+" und "+M("σ")+" und bestimme damit "+M("P(X <= "+k+")")+" näherungsweise mithilfe der Normalverteilung.",
-    fields:[vF(M("μ ="),mu,.01,null,{show:num(mu)}),vF(M("σ ≈"),sd,.011,null,{d:3}),{l:M("P(X <= "+k+") ≈"),r:a1,show:"≈ "+p4(a1)+" (mit Stetigkeitskorrektur "+p4(a2)+", genau "+p4(ex)+")",ex:num(a1,4),test:function(v){ if(v>1) v/=100; return v>=lo&&v<=hi; }}],
-    tips:[M("μ = n * p")+", "+M("σ = sqrt(n * p * (1 - p))")+".","Dann "+M("P(X <= "+k+")")+" mit der Normalverteilung mit diesen Parametern."],
-    sol:{viz:binViz(n,p,{x0:Math.round(mu-4*sd),x1:Math.round(mu+4*sd)}),merk:AP_MERK+" Mit Stetigkeitskorrektur rechnet man "+M("P(X <= k) ≈ P(Y <= k + 0,5)")+".",steps:[
-      {t:"",m:M("μ = "+n+" * "+num(p)+" = "+num(mu))+", "+M("σ = sqrt("+n+" * "+num(p)+" * "+num(r4(1-p))+") ≈ "+num(sd,3))},
-      {t:"Die Glockenkurve passt sich an das Säulendiagramm an:",a:function(V){ V.F(nden(mu,sd),"--right",0); }},
-      {t:"",m:M("P(X <= "+k+") ≈ "+p4(a1))+" (genau: "+p4(ex)+")",a:function(V){ binHl(V,n,p,0,k,"--dx"); }}]}};
-});
-
 /* ---------- 1 aus 5: Flächeninhalt ---------- */
 G("r.mc1",6,"X","Wert einer Fläche",function(o){
   var N=nctx(o), a=nVal(N,-pick([.5,1])), b=nVal(N,pick([1,1.5])), r=nint(a,b,N.mu,N.s), W=nWin(N.mu,N.s);
@@ -3606,7 +3592,7 @@ G("r.graf",6,"X","μ ± σ im Säulendiagramm",function(o){
   return {fmt:"saeulen",mode:"wahl",q:"Die Zufallsgröße "+M("X")+" ist binomialverteilt mit "+M("n = "+n)+" und "+M("p = "+num(p))+". Das Säulendiagramm zeigt einen Ausschnitt ihrer Verteilung. Markiere alle Säulen der Werte, die höchstens eine Standardabweichung vom Erwartungswert entfernt sind.",
     ks:ks,ps:ps,yr:[0,top],sy:tickY(top),sx:2,r:r,xl:"k",
     tips:["Berechne "+M("μ = n * p")+" und "+M("σ = sqrt(n * p * (1 - p))")+".","Gesucht sind alle ganzen "+M("k")+" mit "+M("μ - σ <= k <= μ + σ")+"."],
-    sol:{viz:binViz(n,p,{x0:k0-.8,x1:k1+.8,sx:2}),merk:AP_MERK+" Für eine annähernd normalverteilte Binomialverteilung liegen etwa 68 % der Werte in "+M("[μ - σ; μ + σ]")+".",steps:[
+    sol:{viz:binViz(n,p,{x0:k0-.8,x1:k1+.8,sx:2}),merk:A_MERK+" In "+M("[μ - σ; μ + σ]")+" liegt der größte Teil der Wahrscheinlichkeit, wie bei der Glockenkurve rund 68 %.",steps:[
       {t:"",m:M("μ = "+num(mu)+", σ ≈ "+num(sd,3))},{t:"Das Intervall "+M("["+num(mu-sd,2)+"; "+num(mu+sd,2)+"]")+" enthält die ganzen Zahlen von "+lo+" bis "+hi+".",a:function(V){ binHl(V,n,p,lo,hi,"--dx"); }},
       {t:"Zusammen:",m:M("P("+lo+" <= X <= "+hi+") ≈ "+p4(bsum(n,p,lo,hi)))}]}};
 });
@@ -3619,9 +3605,6 @@ var R_OFF=[
   {q:"Die Füllmenge von Joghurtbechern ist normalverteilt mit "+M("μ = 250")+" g und "+M("σ = 3")+" g. Die Molkerei möchte, dass höchstens 1 % der Becher weniger als 245 g enthalten. Erkläre, welche der beiden Größen "+M("μ")+" oder "+M("σ")+" sie dafür wie verändern könnte, und begründe.",
    m:"Derzeit ist "+M("P(X < 245) ≈ "+p4(ncdf(245,250,3)))+", also zu viel. Entweder erhöht sie "+M("μ")+": Die Glockenkurve rückt nach rechts, und weniger Fläche liegt unter 245 g. Oder sie verringert "+M("σ")+" durch eine genauere Abfüllanlage: Die Kurve wird schmaler, die Fläche am Rand kleiner.",
    p:["derzeit etwa "+pc(ncdf(245,250,3),1)+" unter 245 g","μ vergrößern: Kurve nach rechts","σ verkleinern: schmalere Kurve, weniger Randfläche"]},
-  {q:"Eine Binomialverteilung mit "+M("n = 10")+" und "+M("p = 0,1")+" soll durch eine Normalverteilung angenähert werden. Beurteile, ob das sinnvoll ist.",
-   m:M("σ^2 = 10 * 0,1 * 0,9 = 0,9")+" ist viel kleiner als 9. Das Säulendiagramm ist stark schief (fast alles bei 0 und 1), eine symmetrische Glockenkurve passt nicht gut. Die Näherung ist hier nicht sinnvoll.",
-   p:[M("σ^2 = 0,9 < 9"),"Verteilung schief","Näherung ungeeignet"]},
   {q:"Für die Gehzeit "+M("X")+" (in min) gilt "+M("P(X <= 180) = 0,9")+". Interpretiere diese Aussage im Sachzusammenhang.",
    m:"90 % der Bergsteigerinnen und Bergsteiger brauchen höchstens 180 Minuten für den Weg, 10 % brauchen länger.",
    p:["90 % höchstens 180 min","10 % länger","Bezug auf Gehzeit"]}];
@@ -3633,7 +3616,6 @@ TG("r2",6,"L","r.zw","Gehzeit im mittleren Bereich",{c:2,mu:160,s:12});
 TG("r3",6,"L","r.tf","Regeln prüfen");
 TG("r4",6,"M","r.quant","Untergewichtige Murmeltiere",{i:0});
 TG("r5",6,"M","r.sym","90 % der Körpergrößen",{c:1,mu:178,s:7,g:.9});
-TG("r6",6,"M","r.approx","Normal statt binomial",{n:200,p:.3});
 TG("r7",6,"X","r.mc2","Aussagen über Wahrscheinlichkeiten");
 TG("r8",6,"X","r.mc1","Wert einer Fläche",{c:4,mu:45,s:4});
 TG("r9",6,"X","r.luecke","Grenze und Parameter");
@@ -3698,24 +3680,12 @@ function helpGlocke(){ return {name:"Glocken-Labor",hint:"Verändere "+M("μ")+"
   draw();
 }}; }
 
-/* ---- Annäherung: Binomialverteilung und Glockenkurve ---- */
-function helpApprox(){ return {name:"Annäherung",hint:"Säulen der Binomialverteilung und darüber die Glockenkurve mit gleichem "+M("μ")+" und "+M("σ")+". Je größer "+M("σ^2")+", desto besser passen sie zusammen.",build:function(host){
-  var n=20, p=.3, say=hSay(), viz=h("div",{class:"hviz noanim"});
-  function draw(){ clr(viz); var mu=n*p, sd=bsd(n,p), x0=Math.max(-.8,Math.floor(mu-4.5*sd)), x1=Math.min(n+.8,Math.ceil(mu+4.5*sd)), top=niceY(Math.max(Math.max.apply(null,binPs(n,p)),nden(mu,sd)(mu)));
-    var P=sys(560,320,[x0,x1],[0,top],"k","",niceStep(x1-x0),tickY(top)); viz.append(P.svg); P.on(P.dyn);
-    barsOf(P,binKs(n),binPs(n,p),{anim:false,w:.9}); P.fn(nden(mu,sd),"--right",3);
-    say.innerHTML=M("μ = "+b3(mu))+", "+M("σ^2 = "+b3(n*p*(1-p)))+(n*p*(1-p)>9?": Die Faustregel "+M("σ^2 > 9")+" ist erfüllt.":": Die Faustregel "+M("σ^2 > 9")+" ist nicht erfüllt.");
-  }
-  host.append(hRange(M("n"),5,200,5,n,null,function(v){ n=v; draw(); }),hRange(M("p"),.05,.95,.05,p,function(v){ return num(v); },function(v){ p=v; draw(); }),viz,say);
-  draw();
-}}; }
-
 var HELP={};
 ["w.laplace","w.gegen","w.tf","w.mc1","w.luecke","w.offen"].forEach(function(k){ HELP[k]=helpZufall; });
 ["z.fehlt","z.ew","z.tf","z.var","z.spiel","z.mc2","z.luecke","z.zu24","z.halb","z.offen","z.graf"].forEach(function(k){ HELP[k]=helpVert; });
 ["b.pk","b.pfad","b.wahl","b.ctx","b.zu24","b.graf","b.halb","a.mu","a.hoechst","a.mind1","a.mind","a.wahl","a.mc1","a.mc2","a.luecke","a.zu24","a.graf","a.halb"].forEach(function(k){ HELP[k]=helpBinom; });
 ["n.ablesen","n.tf","n.sigma","n.param","n.flaeche","n.wende","n.mc1","n.mc2","n.luecke","n.zu24","n.graf","n.halb","r.ein","r.zw","r.tf","r.quant","r.sym","r.sigma","r.mc1","r.mc2","r.luecke","r.zu24","r.halb","r.offen"].forEach(function(k){ HELP[k]=helpGlocke; });
-["r.approx","r.graf"].forEach(function(k){ HELP[k]=helpApprox; });
+HELP["r.graf"]=helpBinom;
 
 /* ============ Teil 2 · Gipfeltouren ============
    Lange, zusammenhängende Aufgaben nach dem Muster von Teil 2 der Matura. Jede Teilaufgabe ist eine gewöhnliche
@@ -3763,7 +3733,7 @@ KNOTEN.push({id:"n1",title:"Die Gletscherbahn",sub:"Saisonkarten in der Gondel: 
 /* ---------- Tour 2 · Die überbuchte Hütte ---------- */
 var UH={n:64,p:.9,c:60};
 function uhY(){ var ks=[0,1,2,3,4], ps=ks.map(function(k){ return k===0?bcdf(64,.9,60):bp(64,.9,60+k); }); return {ks:ks,ps:ps}; }
-KNOTEN.push({id:"n2",title:"Die überbuchte Hütte",sub:"Reservierungen, die nicht erscheinen: Binomialverteilung, Erwartungswert, Näherung",lines:[2,4,6],
+KNOTEN.push({id:"n2",title:"Die überbuchte Hütte",sub:"Reservierungen, die nicht erscheinen: Binomialverteilung, Erwartungswert",lines:[2,4],
   angabe:"<p>"+amk("c","Die Oberwalderhütte hat 60 Schlafplätze.")+" "+amk("p","Erfahrungsgemäß erscheinen 90 % der Gäste, die reserviert haben; die Gäste erscheinen unabhängig voneinander.")+" "+amk("n","Für einen Samstag im August nimmt die Hüttenwirtin 64 Reservierungen an.")+"</p><p>"+amk("X","Die Zufallsgröße "+M("X")+" gibt die Anzahl der Gäste an, die an diesem Samstag erscheinen.")+" "+amk("Y","Die Zufallsgröße "+M("Y")+" gibt an, wie viele erscheinende Gäste keinen Schlafplatz bekommen.")+"</p>",
   parts:[
   {title:"Wie viele Gäste kommen?",marks:["p","n","X"],note:M("μ = 57,6")+", "+M("σ = 2,4"),mk:function(){ return {
@@ -3791,10 +3761,7 @@ KNOTEN.push({id:"n2",title:"Die überbuchte Hütte",sub:"Reservierungen, die nic
     fmt:"input",q:"Die Hüttenwirtin möchte, dass die Wahrscheinlichkeit für „mindestens ein Gast ohne Schlafplatz“ höchstens 5 % beträgt. Bestimme die größte Anzahl an Reservierungen, die sie dafür annehmen darf.",
     fields:[{l:"Reservierungen:",r:63,tol:0,show:"63",w:"Bei 63: "+M("P(X > 60) ≈ "+p4(1-bcdf(63,.9,60)))+"; bei 64: "+p4(1-bcdf(64,.9,60))+"."}],
     tips:["Probiere verschiedene "+M("n")+" aus und berechne jeweils "+M("P(X > 60)")+".","Mit 64 sind es schon über 10 %."],
-    sol:{merk:A_MERK,steps:[{t:"",m:binKs(4).map(function(i){ var n=61+i; return M("n = "+n+": P(X > 60) ≈ "+p4(1-bcdf(n,.9,60))); }).join("<br>")},"Die größte Anzahl mit höchstens 5 % ist 63."]} }; }},
-  {title:"Taugt hier die Normalverteilung?",marks:["X"],mk:function(){ return offOf("Ein Gast schlägt vor, "+M("P(X > 60)")+" mithilfe einer Normalverteilung zu berechnen. Beurteile diesen Vorschlag.",
-    M("σ^2 = 64 * 0,9 * 0,1 = 5,76")+" ist kleiner als 9. Die Verteilung ist eher schmal und linksschief (rechts bei 64 abgeschnitten); die Näherung durch eine Normalverteilung ist hier ungenau. Man rechnet besser direkt mit der Binomialverteilung.",
-    [M("σ^2 = 5,76 < 9"),"Faustregel nicht erfüllt","direkt binomial rechnen"],["Wie lautet die Faustregel?","Wie groß ist "+M("σ^2")+"?"],{merk:AP_MERK,steps:[M("σ^2 = 5,76 < 9")]}); }}
+    sol:{merk:A_MERK,steps:[{t:"",m:binKs(4).map(function(i){ var n=61+i; return M("n = "+n+": P(X > 60) ≈ "+p4(1-bcdf(n,.9,60))); }).join("<br>")},"Die größte Anzahl mit höchstens 5 % ist 63."]} }; }}
   ]});
 
 /* ---------- Tour 3 · Murmeltiere im Nationalpark ---------- */
@@ -3837,8 +3804,8 @@ KNOTEN.push({id:"n3",title:"Murmeltiere im Nationalpark",sub:"Masse vor dem Wint
 
 /* ---------- Tour 4 · Joghurt aus dem Mölltal ---------- */
 var JG={mu:250,s:3,g:245};
-KNOTEN.push({id:"n4",title:"Joghurt aus dem Mölltal",sub:"Füllmengen prüfen: Normalverteilung, Parameter, Binomialverteilung, Näherung",lines:[3,4,5,6],
-  angabe:"<p>Eine Molkerei im Mölltal füllt Joghurt in Becher ab. "+amk("X","Die Füllmenge "+M("X")+" eines zufällig ausgewählten Bechers (in g) ist annähernd normalverteilt mit "+M("μ = 250")+" und "+M("σ = 3")+".")+" "+amk("g","Becher mit weniger als 245 g gelten als zu leicht.")+"</p><p>"+amk("pk","Die Becher werden in Packungen zu je sechs Stück verkauft; die Füllmengen der Becher sind unabhängig voneinander.")+" "+amk("l","Bei einer Kontrolle werden 1 000 Becher zufällig ausgewählt.")+"</p>",
+KNOTEN.push({id:"n4",title:"Joghurt aus dem Mölltal",sub:"Füllmengen prüfen: Normalverteilung, Parameter, Binomialverteilung",lines:[3,4,5,6],
+  angabe:"<p>Eine Molkerei im Mölltal füllt Joghurt in Becher ab. "+amk("X","Die Füllmenge "+M("X")+" eines zufällig ausgewählten Bechers (in g) ist annähernd normalverteilt mit "+M("μ = 250")+" und "+M("σ = 3")+".")+" "+amk("g","Becher mit weniger als 245 g gelten als zu leicht.")+"</p><p>"+amk("pk","Die Becher werden in Packungen zu je sechs Stück verkauft; die Füllmengen der Becher sind unabhängig voneinander.")+"</p>",
   parts:[
   {title:"Zu leichte Becher",marks:["X","g"],note:M("P(X < 245) ≈ "+p4(ncdf(245,250,3))),mk:function(){ return {
     fmt:"input",help:helpGlocke(),q:"Berechne die Wahrscheinlichkeit, dass ein zufällig ausgewählter Becher zu leicht ist.",fields:[pF(M("P(X < 245) ="),ncdf(245,250,3))],
@@ -3861,12 +3828,7 @@ KNOTEN.push({id:"n4",title:"Joghurt aus dem Mölltal",sub:"Füllmengen prüfen: 
   {title:"Breiter oder schmaler?",marks:["X"],mk:function(){ return lueOf("Bleibt "+M("μ = 250")+" und wird die Abfüllanlage so verbessert, dass "+M("σ")+" kleiner wird, dann wird der Graph der Dichtefunktion ___, und der Anteil der zu leichten Becher ___.",
     gapW(["schmaler und höher","breiter und niedriger","nach rechts verschoben"],0,"Weniger Streuung: schmaler; die Fläche bleibt 1, also höher."),
     gapW(["wird kleiner","bleibt gleich","wird größer"],0,"Weniger Fläche links von 245."),
-    ["Was macht "+M("σ")+" mit der Form?","Wie viele Standardabweichungen liegt 245 dann unter "+M("μ")+"?"],{viz:normViz(250,3),merk:N_MERK,steps:[{t:"Mit "+M("σ = 2")+":",a:function(V){ V.F(nden(250,2),"--dx",0); }}]}); }},
-  {title:"Kontrolle von 1 000 Bechern",marks:["l","g"],note:M("μ ≈ 47,8")+", "+M("σ ≈ 6,75"),mk:function(){ var p=ncdf(245,250,3), mu=1000*p, sd=Math.sqrt(1000*p*(1-p)), a=ncdf(40,mu,sd), b=ncdf(40.5,mu,sd), ex=bcdf(1000,p,40); return {
-    fmt:"input",help:helpApprox(),q:"Die Anzahl der zu leichten Becher unter 1 000 ist binomialverteilt. Berechne ihren Erwartungswert und ihre Standardabweichung und bestimme näherungsweise mithilfe der Normalverteilung die Wahrscheinlichkeit, dass höchstens 40 zu leichte Becher dabei sind.",
-    fields:[vF(M("μ ≈"),mu,.15,null,{d:1}),vF(M("σ ≈"),sd,.05,null,{d:2}),{l:M("P ≈"),r:a,show:"≈ "+p4(a)+" (mit Stetigkeitskorrektur "+p4(b)+")",ex:num(a,4),test:function(v){ if(v>1) v/=100; return v>=Math.min(a,b,ex)-.006&&v<=Math.max(a,b,ex)+.006; }}],
-    tips:[M("n = 1000")+", "+M("p")+" aus Teilaufgabe a).",M("σ^2 > 9")+": Die Näherung ist erlaubt."],
-    sol:{merk:AP_MERK,steps:[{t:"",m:M("μ = 1000 * "+num(p,4)+" ≈ "+num(mu,1))+", "+M("σ ≈ "+num(sd,2))},{t:"",m:M("P(X <= 40) ≈ "+p4(a))}]} }; }}
+    ["Was macht "+M("σ")+" mit der Form?","Wie viele Standardabweichungen liegt 245 dann unter "+M("μ")+"?"],{viz:normViz(250,3),merk:N_MERK,steps:[{t:"Mit "+M("σ = 2")+":",a:function(V){ V.F(nden(250,2),"--dx",0); }}]}); }}
   ]});
 
 /* ============ Fortschritt ============ */

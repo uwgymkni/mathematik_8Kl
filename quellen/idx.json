@@ -1163,13 +1163,12 @@
 [
 "n2",
 "Die überbuchte Hütte",
-"Reservierungen, die nicht erscheinen: Binomialverteilung, Erwartungswert, Näherung",
+"Reservierungen, die nicht erscheinen: Binomialverteilung, Erwartungswert",
 [
 2,
-4,
-6
+4
 ],
-6
+5
 ],
 [
 "n3",
@@ -1185,14 +1184,14 @@
 [
 "n4",
 "Joghurt aus dem Mölltal",
-"Füllmengen prüfen: Normalverteilung, Parameter, Binomialverteilung, Näherung",
+"Füllmengen prüfen: Normalverteilung, Parameter, Binomialverteilung",
 [
 3,
 4,
 5,
 6
 ],
-6
+5
 ]
 ],
 "T": [
@@ -1251,7 +1250,7 @@
 ],
 [
 "Normalverteilung anwenden",
-"Wahrscheinlichkeiten, Quantile, Parameter, Näherung für die Binomialverteilung"
+"Wahrscheinlichkeiten, Quantile, Parameter"
 ]
 ],
 "z": true,
