@@ -24,3 +24,12 @@ body,body.nar{--stick:14px!important}
 .pxhome .go{border-radius:12px!important}
 .ov-map{display:none!important}
 .tags{flex-wrap:wrap}
+/* Klettergarten, gemischt: Das Thema liegt im Nebel */
+.nebel{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 14px;padding:10px 16px;min-height:58px;border-radius:14px;overflow:hidden;background:var(--panel-2);isolation:isolate}
+.nebel h2{margin:0!important;color:var(--ink-3)!important;font-weight:600!important}.nebel::before,.nebel::after{content:"";position:absolute;z-index:-1;inset:-40% -12%;background:radial-gradient(30% 60% at 22% 40%,#fff,transparent 70%),radial-gradient(26% 52% at 58% 66%,#fff,transparent 70%),radial-gradient(32% 58% at 86% 32%,#fff,transparent 72%);opacity:.85;animation:nbz 14s ease-in-out infinite alternate;transition:transform 1.7s ease-out,opacity 1.5s ease-out}
+.nebel::after{animation-duration:19s;animation-direction:alternate-reverse;opacity:.6}
+.nebel.klar::before{animation:none;transform:translateX(-46%);opacity:0}.nebel.klar::after{animation:none;transform:translateX(46%);opacity:0}.nebel.klar h2{color:var(--ink)!important;font-weight:800!important;animation:nba 1.3s ease-out both}
+.nb-k{border:0;background:none;padding:0 2px;min-height:44px;color:var(--ink-2);font:600 .95rem/1.2 var(--ui);text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+@keyframes nbz{from{transform:translateX(-3%)}to{transform:translateX(4%)}}@keyframes nba{from{filter:blur(12px);opacity:0}}
+:root[data-theme="dark"] .nebel::before,:root[data-theme="dark"] .nebel::after{filter:brightness(.32)}
+@media (prefers-reduced-motion:reduce){.nebel::before,.nebel::after,.nebel.klar h2{animation:none;transition:none}}

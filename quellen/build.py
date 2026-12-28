@@ -29,6 +29,9 @@ ORD="const NR3=i=>{ const s=S3[i], L=S3.filter(x=>x.part===s.part); return PARTS
 ERS={'integral':[('const RECAP={',ORD),('Teil ${P.n} · ${P.t}',"${P.n?'Station '+P.n+' · ':''}${P.t}"),('" · Teil "+PARTS3[n.part].n','PARTS3[n.part].n?" · Station "+PARTS3[n.part].n:""'),('"Zur Station "+String(i+1).padStart(2,"0")','"Zur Station "+NR3(i)'),('<span class="ov-n">${p.n}</span>','<span class="ov-n">${p.n||"·"}</span>'),('${S3.length} Stationen in sechs Teilen, jede mit einem Instrument zum Ausprobieren.','Die ausführlichen Seiten zum Nachlesen, dazu Übungen und eine Vertiefung.'),('fsel.onchange=()=>{fn=FN[fsel.value]; build();};','fsel.value=fn.key; fsel.onchange=()=>{fn=FN[fsel.value]; build();};'),('Einführung in das Integral</h2>','Integralrechnung</h2>'),('page.append(head);','page.append(head); if(RECAP[c.id]&&PARTS3[c.part].n) page.append(el("div",{class:"kern pg-kern"},el("span",{class:"kk",html:"Hauptaussage"}),el("p",{class:"kh",html:RECAP[c.id]})));')],
  't2':[('Teil 2 Üben','Teil 2 üben')],
  'lernzettel':[("text: 'Kernsatz'","text: 'Hauptaussage'")]}
+# Hüttentour und Glocknerrunde: In gemischten Runden steht das Thema erst nach der Antwort da
+ERS['huette']=ERS['glockner']=[('function taskCard(sp,cx){',rd(K+'nebel.js')+'function taskCard(sp,cx){'),('card.append(meta,h("h2",{html:cx.title}),tbody);','var nebel=cx.nebel?imNebel(cx.title,function(){ tipN++; }):null; card.append(meta,nebel?nebel.el:h("h2",{html:cx.title}),tbody);'),
+ ('"<span>Ausprobieren: "+hp.name+"</span>"','"<span>Ausprobieren"+(cx.nebel?"":": "+hp.name)+"</span>"'),('solved=res.ok;','solved=res.ok; if(nebel) nebel.auf();'),('title:g.name,count:"Klettergarten','title:g.name,nebel:cur==="*",count:"Klettergarten')]
 MODS=['glas','integral','zufall','lernzettel','huette','glockner','t2']
 fonts=rd(K+'schriften.css'); ff=re.findall(r'@font-face\s*\{[^}]*\}',fonts); seen={}
 for f in ff: seen[re.sub(r'url\([^)]*\)','',f)]=f
