@@ -1,7 +1,7 @@
 # Spielt alle 51 Ansichten durch: zuerst falsch, dann richtig. Aufruf: python3 test-glas.py [Adresse]
 import asyncio,sys
 from playwright.async_api import async_playwright
-B=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8794/mathematik_8Kl/')+'mathematik8.html'
+B=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8793/repos/mathematik_8Kl/')+'mathematik8.html'
 JS=r'''async([n,v])=>{
 const G=window.GLAS, w=ms=>new Promise(r=>setTimeout(r,ms)), ruh=async()=>{ await w(40); for(let i=0;i<200&&G.laeuft();i++) await w(30); await w(60); }, log=[], $$=s=>[...document.querySelectorAll(s)];
 const tun=t=>$$('#tun button').find(b=>!b.disabled&&b.textContent.trim().startsWith(t)), kl=async t=>{ const b=tun(t); if(!b) throw Error(n+'/'+v+': Knopf fehlt: '+t+' in '+$$('#tun button').map(b=>b.textContent)); b.click(); await ruh(); };
@@ -18,24 +18,24 @@ const frage=async()=>{ const f=S().L[S().i]; let k=0;
 const alle=async()=>{ let k=0; for(;;){ k+=await frage(); if(S().i<S().L.length-1) await kl('Weiter'); else break; } return k; };
 const wahl0=async i=>{ $$('#tun .wahl button')[i].click(); await ruh(); };
 const P={
- async duell(){ for(let r=0;r<5;r++){ const e=[0,1,1,0,2][r]; await kl(['A','gleich','B'][r%2?e:(e+1)%3]); await ruh(); await w(200); await ruh(); muss(S().mB!=null,'kein Ergebnis'); const a=S().mA,b=S().mB; muss((a>b+.01?0:b>a+.01?2:1)===e,'Sieger '+a+' '+b); muss(satz().startsWith(r%2?'Richtig':'Knapp'),'Wertung'); if(r<4) await kl('Nächstes'); } },
+ async duell(){ for(let r=0;r<5;r++){ const e=[0,1,1,0,2][r]; await kl(['A','gleich','B'][r%2?e:(e+1)%3]); await ruh(); await w(200); await ruh(); muss(S().mB!=null,'kein Ergebnis'); const a=S().mA,b=S().mB; muss((a>b+.01?0:b>a+.01?2:1)===e,'Sieger '+a+' '+b); muss((r%2?satz().startsWith('Richtig'):/^(Nein|Knapp)/.test(satz())),'Wertung'); if(r<4) await kl('Weiter'); } },
  async rechteck(){ for(const [b,h] of [[3,3],[6,2],[4,3],[3,4]]) V().setze(b,h); await ruh(); muss(S().gef.length===3,'3 Rechtecke'); },
  async streifen(){ for(let i=0;i<4;i++) await kl('+'); muss(S().da===1,'12 Streifen'); await kl('Lücken'); await w(1500); muss(S().st===1,'Stapel'); await kl('+'); await kl('+'); },
  async zeichen(){ await w(900); await ruh(); for(const k of 'sabzd'){ document.querySelector('#formel [data-t='+k+']').click(); await w(50); muss(document.querySelector('#sinn').textContent.length>9,'Sinn '+k); } },
- async marke(){ if(n==='n4'){ for(let r=0;r<5;r++){ await kl('Hahn auf'); muss(!S().fe.ok,'Start schon richtig'); await kl('Neuer'); S().b=[500,504,508,495,503.5][r]; await kl('Hahn auf'); muss(S().fe.ok,'Marke '+r+' '+S().fe.d); if(r<4) await kl('Weiter'); } return; } const A=[[0,3.5],[0,4],[1,3],[3,5],[0,4]]; for(let r=0;r<5;r++){ await kl('Hahn auf'); muss(!S().fe.ok,'Start schon richtig'); await kl('Neuer'); Object.assign(S(),{a:A[r][0],b:A[r][1]}); await kl('Hahn auf'); muss(S().fe.ok&&Math.abs(S().fe.d)<1e-6,'Ziel '+S().fe.d); if(r<4) await kl('Nächste'); } },
- async einheit(){ for(let r=0;r<5;r++){ await wahl(1); await wahl(2); await wahl(0); muss(S().ok===2,'Einheit'); if(r<4) await kl('Nächstes'); } },
+ async marke(){ if(n==='n4'){ for(let r=0;r<5;r++){ await kl('Hahn auf'); muss(!S().fe.ok,'Start schon richtig'); await kl('Neuer'); S().b=[500,504,508,495,503.5][r]; await kl('Hahn auf'); muss(S().fe.ok,'Marke '+r+' '+S().fe.d); if(r<4) await kl('Weiter'); } return; } const A=[[0,3.5],[0,4],[1,3],[3,5],[0,4]]; for(let r=0;r<5;r++){ await kl('Hahn auf'); muss(!S().fe.ok,'Start schon richtig'); await kl('Neuer'); Object.assign(S(),{a:A[r][0],b:A[r][1]}); await kl('Hahn auf'); muss(S().fe.ok&&Math.abs(S().fe.d)<1e-6,'Ziel '+S().fe.d); if(r<4) await kl('Weiter'); } },
+ async einheit(){ for(let r=0;r<5;r++){ await wahl(1); await wahl(2); await wahl(0); muss(S().ok===2,'Einheit'); if(r<4) await kl('Weiter'); } },
  async abfluss(){ await kl('höher'); muss(satz().includes('Dein Tipp war'),'Tipp'); await kl('Flächen'); muss(document.querySelector('#formel').textContent.includes('10'),'Fläche 10'); },
  async lesen(){ for(let r=0;r<5;r++){ if([0,2].includes(r)){ await kl('Hahn auf'); muss(!S().ok,'Start falsch'); V().marke([6,0,11][r]); await kl('Hahn auf'); } else { await wahl(1); await wahl(2); await wahl(0); } muss(S().ok,'Aufgabe '+r); if(r<4) await kl('Weiter'); } },
- async tricks(){ for(let r=0;r<3;r++){ await wahl(1); await wahl(2); await wahl(0); await w(300); await ruh(); muss(S().ok,'Trick'); if(r<2) await kl(['Pause','Doppelter'][r]); } },
+ async tricks(){ for(let r=0;r<3;r++){ await wahl(1); await wahl(2); await wahl(0); await w(300); await ruh(); muss(S().ok,'Trick'); if(r<2) await kl('Weiter'); } },
  async kurve(){ for(let r=0;r<4;r++){ for(const k of [1,2,0]) await kl('ABC'[S().P.indexOf(k)]); muss(S().ok,'Kurve'); if(r<3) await kl('Weiter'); } },
  async anfang(){ for(let r=0;r<3;r++){ await kl('Hahn auf'); muss(!S().ok,'falsch'); V().marke([4,3,5][r]); await kl('Hahn auf'); muss(S().ok,'Anfang'); if(r<2) await kl('Weiter'); } },
  async hauptsatz(){ await wahl(1); await wahl(2); await wahl(0); muss(S().c===4,'C'); await kl('−'); V().setze('b',6); V().setze('a',4); await w(50); muss(satz().includes('−2'),'negativ'); },
  async rueck(){ const A=[[3,2],[3,3],[4,3],[1,3],[7,1],[2,2]]; for(let r=0;r<6;r++){ V().dreh(...A[r]); await ruh(); muss(S().ok,'Runde '+r); if(r<5) await kl('Weiter'); } },
- async einsetzen(){ let k=0; for(let r=0;r<4;r++){ k+=await alle(); await ruh(); if(r<3) await kl('Nächste'); } return k; },
+ async einsetzen(){ let k=0; for(let r=0;r<4;r++){ k+=await alle(); await ruh(); if(r<3) await kl('Weiter'); } return k; },
  async paare(){ for(const s of [0,1]){ if(s) await kl('Weitere'); for(let i=0;i<6;i++){ const L=$$('.paare button'); L[2*S().P.indexOf(i)].click(); await w(10); $$('.paare button')[2*S().Q.indexOf((i+1)%6)+1].click(); await w(10); $$('.paare button')[2*S().P.indexOf(i)].click(); await w(10); $$('.paare button')[2*S().Q.indexOf(i)+1].click(); await w(10); } muss(S().weg.length===6,'Paare'); } },
  async rohre(){ for(let r=0;r<3;r++){ await kl('Beide'); muss(!S().ok,'falsch'); S().z=[3,6,1][r]; await kl('Beide'); muss(S().ok,'Rohre'); if(r<2) await kl('Weiter'); } },
  async fangen(){ await kl('Prüfen'); Object.assign(S(),{a:0,b:3}); await kl('Prüfen'); await wahl(1); await wahl(2); await wahl(0); await wahl(1); await wahl(2); await wahl(0); await w(1500); muss(S().v===-5,'verschoben'); },
- async rechnen(){ const k=await alle(); await ruh(); await kl('Nächste'); return k+await alle(); },
+ async rechnen(){ const k=await alle(); await ruh(); await kl('Weiter'); return k+await alle(); },
  async check(){ return alle(); }, async teil1(){ return alle(); }, async teil2(){ return alle(); },
  async anlage(){ await wahl0(1); for(let i=0;i<60&&S().n<3000;i++) await w(100); muss(S().n===3000,'3000 Flaschen'); muss(Math.abs(S().zone/3000-.6827)<.05,'Anteil '+S().zone/3000); await kl('−'); await kl('Glocke'); },
  async flaeche(){ const A=[[486,514],[500,514],[500,500]]; for(let r=0;r<3;r++){ await kl('Prüfen'); muss(!S().ok,'Start schon richtig'); Object.assign(S(),{a:A[r][0],b:A[r][1]}); await kl('Prüfen'); muss(S().ok,'Fläche '+V().p()); if(r<2) await kl('Weiter'); } },
@@ -44,7 +44,7 @@ const P={
  async puzzle(){ const L=[[4],[0,1,2,3,4],[6,7],[2,3,4],[0,1,2,5,6,7]]; for(let r=0;r<5;r++){ V().stueck(3,true); V().stueck(7,true); await kl('Hahn auf'); muss(!S().ok,'falsches Puzzle'); for(let i=0;i<8;i++) V().stueck(i,L[r].includes(i)); await kl('Hahn auf'); muss(S().ok,'Puzzle '+r); if(r<4) await kl('Weiter'); } },
  async selten(){ for(let r=0;r<4;r++){ await kl(['B','A','gleich','B'][r]); await ruh(); muss(satz().startsWith(r===3||r===1&&0?'Leider':'Richtig')||r===3,'Seltener '+r); muss(satz().startsWith('Richtig')===(r<3),'Wertung '+r); if(r<3) await kl('Weiter'); } },
  async text(){ const A=[[0,,506],[1,498],[2,495,503],[3,494,506],[0,,495]]; for(let r=0;r<5;r++){ await kl('Prüfen'); muss(!S().ok,'Start richtig'); V().lage(A[r][0]); await kl('Prüfen'); muss(!S().ok,'Grenze falsch gewertet'); if(A[r][1]) S().a=A[r][1]; if(A[r][2]) S().b=A[r][2]; await kl('Prüfen'); await ruh(); muss(S().ok===2,'Text '+r); if(r<4) await kl('Weiter'); } },
- async geogebra(){ for(let r=0;r<4;r++){ await wahl(1); await wahl(2); await wahl(0); await ruh(); await w(150); await ruh(); muss(S().ok===2,'Befehl '+r); await w(100); await kl('Weiter'); } const B=[['1−','Normal','500','4','496'],['Normal','500','4','506','−','Normal','500','4','498'],['InversNormal','500','4','0.05']],X=[['Normal','500','4','496'],['Normal','500','4','498','−','Normal','500','4','506'],['InversNormal','500','4','5']]; for(let r=0;r<3;r++){ for(const T of [X[r],B[r]]){ while(S().T.length) V().dazu('⌫'); T.forEach(t=>V().dazu(t)); await kl('Eingabe'); muss(!!S().ok===(T===B[r]),'Befehl bauen '+r); } if(r<2) await kl('Weiter'); } },
+ async geogebra(){ for(let r=0;r<4;r++){ await wahl(1); await wahl(2); await wahl(0); await ruh(); await w(150); await ruh(); muss(S().ok===2,'Befehl '+r); await w(100); await kl('Weiter'); } const B=[['1−','Normal','500','4','496'],['Normal','500','4','506','−','Normal','500','4','498'],['InversNormal','500','4','0.05']],X=[['Normal','500','4','496'],['Normal','500','4','498','−','Normal','500','4','506'],['InversNormal','500','4','5']]; for(let r=0;r<3;r++){ for(const T of [X[r],B[r]]){ while(S().T.length) V().dazu('⌫'); T.forEach(t=>V().dazu(t)); await kl('Prüfen'); muss(!!S().ok===(T===B[r]),'Befehl bauen '+r); } if(r<2) await kl('Weiter'); } },
  async spiegel(){ return alle(); },
  async mitte(){ for(let r=0;r<3;r++){ await kl('Hahn auf'); muss(!S().fe.ok,'falsch'); await kl('Neuer'); S().d=[5,8,2.5][r]; await kl('Hahn auf'); muss(S().fe.ok,'Mitte '+r); if(r<2) await kl('Weiter'); } },
  async einstellen(){ for(let r=0;r<3;r++){ await kl('Prüfen'); muss(!S().ok,'Start'); V().stell([512,2,7][r]); await kl('Prüfen'); muss(!S().ok,'zu viel'); V().stell([508,2.5,5][r]); await kl('Prüfen'); muss(S().ok,'Einstellen '+r); if(r<2) await kl('Weiter'); } },
@@ -54,8 +54,11 @@ const P={
  async satz(){ return alle(); },
  async fehler(){ for(let r=0;r<5;r++){ const R=(n==='n5'?[3,2,1,1,0]:[3,0,3,2,1])[r]; const b=i=>$$('.blatt .opt button')[i].click(); b((R+1)%4); await w(20); b(R); await w(20); muss(S().ok,'Fehler'); if(r<4) await kl('Weiter'); } } };
 const k=await P[v](); await ruh(); muss(da(),'nicht als geschafft gespeichert'); return k||0; }'''
+import os
 W={1:'hand duell rechteck streifen check',2:'zeichen marke einheit check',3:'abfluss lesen tricks check',4:'kurve steuern anfang hauptsatz check',5:'rueck einsetzen paare check',6:'rohre fangen rechnen check',7:'teil1 teil2 fehler satz','n1':'anlage flaeche regler eigen check','n2':'schaetzen puzzle selten check','n3':'text geogebra spiegel check','n4':'marke mitte einstellen check','n5':'teil1 teil2 fehler satz'}
 async def main():
+    global W
+    if os.environ.get('NUR'): W={k:v for k,v in W.items() if str(k) in os.environ['NUR'].split(',')}
     async with async_playwright() as p:
         b=await p.chromium.launch(); c=await b.new_context(viewport={'width':1180,'height':764},reduced_motion='reduce'); pg=await c.new_page(); er=[]; n0=0
         pg.on('pageerror',lambda e:er.append(str(e)[:300]))

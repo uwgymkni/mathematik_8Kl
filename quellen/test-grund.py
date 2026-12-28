@@ -1,7 +1,7 @@
 # Prüft alle Verweise in den Maturatrainer: Adresse vorhanden, Titel sinnvoll, Dialog und Kopfzeile passen in alle Größen
 import re,subprocess,json,sys
 from playwright.sync_api import sync_playwright
-U='http://localhost:8794/mathematik_8Kl/mathematik8.html'; IDX='/home/claude/portal/repos/maturatrainer/gk-index.js'
+U=__import__('os').environ.get('OM8','http://127.0.0.1:8793/repos/mathematik_8Kl/')+'mathematik8.html'; IDX='/home/claude/portal/repos/maturatrainer/gk-index.js'
 G=json.loads(subprocess.check_output(['node','-e',f'window={{}};eval(require("fs").readFileSync("{IDX}","utf8"));console.log(JSON.stringify(window.GKIDX))']))
 def name(h):
     a=h.split('-'); return G[a[0]][int(a[1])-1]['t'] if len(a)>1 else ('Gebiet '+a[0] if a[0] in G else None)

@@ -30,8 +30,8 @@ const FEHLER = [
 ];
 /* Ansichten, die Integral und Normalverteilung gemeinsam haben */
 const TEIL1BLATT = L => ({ id: 'teil1', t: 'Teil 1', blatt: 1, regie: 'Zehn Aufgaben in den Formaten der Reifeprüfung. Als Wiederholung vor der Schularbeit eignet sich Stillarbeit zu zweit: Beide müssen sich vor dem Antippen einigen.',
-      an() { fragen(L); }, soll: () => 2 * (S.i + S.ok), glas: () => ({ skala: 'P' }),
-      fuss() { const z = S.i === 9; if (S.ok && z) return { tun: [['Noch einmal', () => zeig(V)]], satz: S.txt, klein: `${S.auf} von 10 auf Anhieb richtig.` }; return { tun: S.ok ? [['Weiter', weiter]] : [], satz: S.txt || `Aufgabe ${S.i + 1} von 10`, klein: S.txt ? '' : 'Jede gelöste Aufgabe füllt 2 Punkte ins Glas.' }; } });
+      an() { fragen(L); }, soll: () => 2 * S.punkt, glas: () => ({ skala: 'P' }),
+      fuss() { const z = S.i === 9; if (S.ok && z) return { tun: [['Noch einmal', () => zeig(V)]], satz: S.txt, klein: `${S.auf} von 10 auf Anhieb richtig.` }; return { tun: S.ok ? [['Weiter', weiter]] : [], satz: S.txt || `Aufgabe ${S.i + 1} von 10`, klein: S.txt ? '' : 'Auf Anhieb richtig bringt 2 Punkte ins Glas, später noch 1.' }; } });
 const FEHLERBLATT = L => ({ id: 'fehler', t: 'Fehler finden', blatt: 1, regie: 'Der Zauberlehrling rechnet, die Klasse sucht. Jeder Fehler hier kommt in Schularbeiten wirklich vor. Danach die Zeile verbessern und zu Ende rechnen lassen.',
       an() { S.auf = 0; V.runde(0); }, runde(i) { Object.assign(S, { r: i, w: [], ok: 0, erst: true }); V.blattEigen(); }, soll: () => 4 * (S.r + S.ok), glas: () => ({ skala: '-' }), gleich() { V.blattEigen(); },
       blattEigen() { const B = $('#blatt'), R = L[S.r], d = document.createElement('div'); B.className = 'blatt ohne'; B.innerHTML = `<div class="bl"><p class="fmt">Der Zauberlehrling rechnet</p><h2>${R.k}</h2></div>`; d.className = 'opt'; R.Z.forEach((t, i) => { const b = document.createElement('button'); b.innerHTML = M(t); b.className = S.ok && i === R.r ? 'nein' : S.w.includes(i) ? 'an' : ''; b.disabled = !!S.ok || S.w.includes(i); b.onclick = () => V.tippe(i); d.append(b); }); B.firstChild.append(d); },

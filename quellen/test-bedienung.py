@@ -1,6 +1,6 @@
 import asyncio
 from playwright.async_api import async_playwright
-U='http://127.0.0.1:8793/repos/mathematik_8Kl/mathematik8.html'
+U=__import__('os').environ.get('OM8','http://127.0.0.1:8793/repos/mathematik_8Kl/')+'mathematik8.html'
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']); c=await b.new_context(viewport={'width':1180,'height':820},has_touch=True); pg=await c.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e)[:200]))

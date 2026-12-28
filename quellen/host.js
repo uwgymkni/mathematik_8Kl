@@ -144,6 +144,29 @@ GRUPPEN('w').filter(([g]) => WT.includes(g)).sort((a, b) => WT.indexOf(a[0]) - W
   [['Erklären', L.filter(e => MOD[e.m].art === 'L')], ['Üben', L.filter(e => MOD[e.m].art === 'U')]].forEach(([t, E]) => { const p = document.createElement('h3'); p.textContent = t; s.append(p); E.forEach(e => { const b = document.createElement('button'), q = document.createElement('small'); b.type = 'button'; b.append(e.t, q); b.onclick = () => go(e.m + '/' + e.h); s.append(b); wz.push([e, q]); }); if (t === 'Erklären') { const m = document.createElement('h3'); m.textContent = 'Grundlagen im Maturatrainer'; s.append(m, ...GRUND[i].map(mt)); } });
   const a = document.createElement('a'); [a.textContent, a.href] = WL[i]; s.append(a); $('#wl').append(s);
 });
+/* Sechs Einstiegsfragen, zwei je Spalte: [Frage, Antworten (die erste stimmt), Eintrag, wenn es nicht sitzt]. Sitzen beide, gilt der Eintrag aus EF[2] */
+const EF = [
+  [['f(x) = 3x − 2. Um wie viel wird f(x) größer, wenn x um 1 größer wird?', ['um 3', 'um 2', 'um 1', 'um x'], 'Lineare Funktionen'], ['Eine Menge wächst jedes Jahr um 4 %. Welche Funktion passt?', ['N(t) = N₀ · 1,04ᵗ', 'N(t) = N₀ · 0,04ᵗ', 'N(t) = N₀ + 0,04 · t', 'N(t) = N₀ · 1,4ᵗ'], 'Exponentialfunktionen'], 'Änderungsmaße'],
+  [['f(x) = x³ + 5x. Wie heißt die Ableitung?', ['f′(x) = 3x² + 5', 'f′(x) = 3x² + 5x', 'f′(x) = x² + 5', 'f′(x) = 3x²'], 'Ableitungsregeln'], ['f′(2) = 0 und f″(2) < 0. Was hat der Graph von f bei x = 2?', ['einen Hochpunkt', 'einen Tiefpunkt', 'einen Wendepunkt', 'eine Nullstelle'], 'Eigenschaften aus den Ableitungen'], 'Polynomfunktionen aus Bedingungen'],
+  [['Du würfelst zweimal. Wie wahrscheinlich sind zwei Sechser?', ['1/36', '1/12', '1/6', '1/3'], 'Laplace und Pfadregeln'], ['10 Fragen mit je 4 Antworten, eine davon stimmt. Du rätst immer. Mit wie vielen Treffern rechnest du im Schnitt?', ['2,5', '4', '5', '0,25'], 'Die Binomialverteilung'], 'Die Binomialverteilung nutzen']];
+const ein6 = $('#ein6'), mk = (t, c, x, f) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (f) { e.type = 'button'; e.onclick = f; } return e; };
+function einLeuchten(R) {
+  document.querySelectorAll('#wl .leuchtet').forEach(e => e.classList.remove('leuchtet')); if (!R) return [];
+  return EF.map((s, i) => { const ziel = !R[2 * i] ? s[0][2] : !R[2 * i + 1] ? s[1][2] : s[2], e = [...$('#wl').children[i].querySelectorAll('button,a.mt')].find(e => e.firstChild.textContent === ziel); if (e) e.classList.add('leuchtet'); return e; });
+}
+function einStart() {
+  const R = LS.js('om8-wdh', null), fertig = Array.isArray(R) && R.length === 6, Z = einLeuchten(fertig ? R : null); ein6.replaceChildren();
+  if (fertig) { ein6.append(mk('p', 'ef', `${R.filter(Boolean).length} von 6 ${R.filter(Boolean).length === 1 ? 'sitzt' : 'sitzen'}. Unten leuchten die drei Themen, mit denen du anfangen kannst.`)); const z = mk('p', 'ez'); Z.forEach(e => e && z.append(mk('button', 'los6', e.firstChild.textContent + (e.matches('a') ? ' ↗' : ''), () => e.click()))); ein6.append(z, mk('button', 'leise', 'Fragen noch einmal', () => einFrage([]))); }
+  else ein6.append(mk('p', 'ef', 'Du weißt nicht, wo du anfangen sollst? Beantworte sechs kurze Fragen. Dann leuchten unten die drei Themen, die du brauchst.'), mk('button', 'los6', 'Sechs Fragen', () => einFrage([])));
+}
+function einFrage(R) {
+  const n = R.length; if (n === 6) { LS.set('om8-wdh', JSON.stringify(R)); einStart(); ein6.querySelector('button').focus({ preventScroll: true }); return; }
+  if (!n) einLeuchten(null); const [f, A] = EF[n >> 1][n % 2], w = mk('p', 'ew'), fuss = mk('p', 'es'); w.append(mk('small', '', `Frage ${n + 1} von 6`), f);
+  const g = mk('div', 'eo'), weiter = ok => { R.push(ok ? 1 : 0); [...g.children].forEach(b => { b.disabled = true; }); fuss.replaceChildren(mk('b', '', ok ? 'Stimmt.' : 'Das nehmen wir für dich in die Auswahl.'), mk('button', 'los6', 'Weiter', () => einFrage(R))); fuss.querySelector('button').focus({ preventScroll: true }); };
+  A.map((t, i) => [t, !i, Math.random()]).sort((a, b) => a[2] - b[2]).concat([['Weiß ich nicht mehr', false]]).forEach(([t, ok]) => { const b = mk('button', '', t, () => { b.classList.add('gew'); weiter(ok); }); g.append(b); });
+  ein6.replaceChildren(w, g, fuss); if (n) g.firstChild.focus({ preventScroll: true });
+}
+einStart();
 function malen() {
   const S = stand(), lehr = MODE === 'L', M = []; let naechst = null;
   steine.forEach(s => { const [d, n] = summe(s.L, S), f = lehr ? 1 : d / n, p = POS[s.k], i = s.k[0] === 'i'; if (!naechst && d < n) naechst = s; s.b.classList.toggle('hell', f === 1); s.m.textContent = s.z.textContent = lehr || !d || n < 2 || d === n ? '' : d + ' von ' + n; s.b.setAttribute('aria-label', 'Station ' + s.l + ', ' + s.t + (n > 1 ? ', ' + d + ' von ' + n : '')); if (f) M.push(`radial-gradient(${i ? '8% 4.6%' : '6.4% 6.2%'} at ${p[0]}% ${p[1] + (i ? .5 : 1.4)}%,rgba(0,0,0,${f}) 70%,transparent 100%)`); });
@@ -192,7 +215,7 @@ $$('#farbe button').forEach(b => b.onclick = () => { TH = b.dataset.t; LS.set('o
 $('#vollz').hidden = !document.fullscreenEnabled; $('#voll').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); }; addEventListener('fullscreenchange', setz);
 const lo = $('#loesch'); lo.onclick = () => {
   if (!lo.dataset.ja) { lo.dataset.ja = 1; lo.textContent = 'Wirklich alles löschen?'; setTimeout(() => { delete lo.dataset.ja; lo.textContent = 'Löschen'; }, 4000); return; }
-  try { Object.keys(localStorage).filter(k => /^(om-nv2-|om-i3-|omlz-|om-huettentour-8-|om-glocknerrunde-8-|om-integral-t2-|om-probesa8-|om8-last|om8i-|om8g-)/.test(k) && !/(theme|fz|-z|mode)$/.test(k)).forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('om8g-s'); } catch (_) { }
+  try { Object.keys(localStorage).filter(k => /^(om-nv2-|om-i3-|omlz-|om-huettentour-8-|om-glocknerrunde-8-|om-integral-t2-|om-probesa8-|om8-last|om8-wdh|om8i-|om8g-)/.test(k) && !/(theme|fz|-z|mode)$/.test(k)).forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('om8g-s'); } catch (_) { } einStart();
   delete lo.dataset.ja; lo.textContent = 'Löschen'; ein.close(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); zuhause();
 };
 [st, ein].forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));

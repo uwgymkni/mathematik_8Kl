@@ -24,12 +24,13 @@ body,body.nar{--stick:14px!important}
 .pxhome .go{border-radius:12px!important}
 .ov-map{display:none!important}
 .tags{flex-wrap:wrap}
-/* Klettergarten, gemischt: Das Thema liegt im Nebel */
-.nebel{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 14px;padding:10px 16px;min-height:58px;border-radius:14px;overflow:hidden;background:var(--panel-2);isolation:isolate}
-.nebel h2{margin:0!important;color:var(--ink-3)!important;font-weight:600!important}.nebel::before,.nebel::after{content:"";position:absolute;z-index:-1;inset:-40% -12%;background:radial-gradient(30% 60% at 22% 40%,#fff,transparent 70%),radial-gradient(26% 52% at 58% 66%,#fff,transparent 70%),radial-gradient(32% 58% at 86% 32%,#fff,transparent 72%);opacity:.85;animation:nbz 14s ease-in-out infinite alternate;transition:transform 1.7s ease-out,opacity 1.5s ease-out}
-.nebel::after{animation-duration:19s;animation-direction:alternate-reverse;opacity:.6}
-.nebel.klar::before{animation:none;transform:translateX(-46%);opacity:0}.nebel.klar::after{animation:none;transform:translateX(46%);opacity:0}.nebel.klar h2{color:var(--ink)!important;font-weight:800!important;animation:nba 1.3s ease-out both}
-.nb-k{border:0;background:none;padding:0 2px;min-height:44px;color:var(--ink-2);font:600 .95rem/1.2 var(--ui);text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
-@keyframes nbz{from{transform:translateX(-3%)}to{transform:translateX(4%)}}@keyframes nba{from{filter:blur(12px);opacity:0}}
-:root[data-theme="dark"] .nebel::before,:root[data-theme="dark"] .nebel::after{filter:brightness(.32)}
-@media (prefers-reduced-motion:reduce){.nebel::before,.nebel::after,.nebel.klar h2{animation:none;transition:none}}
+/* Klettergarten, gemischt: „Worum geht es?“ mit drei Vorschlägen */
+.thema{margin:14px 0}.th-n{margin:14px 0;font:500 1rem/1.4 var(--ui);color:var(--ink-2)}.th-n b{color:var(--ink)}.th-q{margin:0 0 6px;font:600 1rem/1.3 var(--ui);color:var(--ink-2)}.th-g{display:flex;flex-wrap:wrap;gap:8px}
+.th-k{min-height:46px;padding:7px 15px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:600 1rem/1.25 var(--ui);text-align:left;cursor:pointer}.th-k:hover{border-color:var(--ink-3)}
+.th-k.nein{color:var(--ink-3);text-decoration:line-through;cursor:default}.th-k.ja,.th-k.ja:hover{border-color:#1E7F52;background:color-mix(in srgb,#1E7F52 13%,var(--panel));cursor:default}.th-k.ja::before{content:"✓ ";color:#1E7F52;font-weight:800}:root[data-theme="dark"] .th-k.ja::before{color:#6FD39B}
+.th-w{margin:8px 0 0;font:500 1rem/1.4 var(--ui);color:var(--ink-2)}.th-w:empty{display:none}
+.kinds .kind{min-height:44px}.kinds.zu .kind:not([aria-pressed="true"]):not(.mehr){display:none}.kinds .mehr{order:9;border-style:dashed}
+/* Auswertung der Probeschularbeit: gezielt üben */
+.px-ueb button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 4px;border:0;border-bottom:1px solid var(--line-2);background:none;color:var(--ink);font:500 1rem/1.3 var(--ui);text-align:left;cursor:pointer}.px-ueb button b{font-weight:700}.px-ueb button span{color:var(--ink-3)}.px-ueb button i{margin-left:auto;font-style:normal;font-weight:700}.px-ueb button:hover b{text-decoration:underline;text-underline-offset:.2em}.px-ueb{scroll-margin-top:12px}
+/* Am Handy: lange Titel und Schildchen auf den Nachleseseiten umbrechen statt über den Rand laufen */
+@media(max-width:499px){summary:has(>.tags){flex-wrap:wrap}.tags{flex-wrap:wrap}.tags .tag{flex-shrink:1}.nx,.nx span{min-width:0;overflow-wrap:anywhere;hyphens:auto}}

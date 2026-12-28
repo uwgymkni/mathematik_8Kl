@@ -1,7 +1,7 @@
 # Passt alles auf den Bildschirm? Alle Ansichten in mehreren Größen, Aufgabenblätter auch nach einer falschen Antwort (dann kommt die Skizze dazu)
 import sys
 from playwright.sync_api import sync_playwright
-U='http://127.0.0.1:8794/mathematik_8Kl/mathematik8.html'
+U=__import__('os').environ.get('OM8','http://127.0.0.1:8793/repos/mathematik_8Kl/')+'mathematik8.html'
 G=[(1180,748,0),(1080,735,0),(1180,748,2),(820,1106,0),(590,748,0),(1440,790,0),(1920,970,0),(390,780,0)]
 if len(sys.argv)>1: G=[tuple(map(int,sys.argv[1].split(',')))]
 M=r'''()=>{const s=document.querySelector('#s'),b=document.querySelector('#blatt'),f=document.querySelector('footer'),t=document.querySelector('#tabs'),q=document.querySelector('#satz'),n=document.querySelector('.nr'),r=e=>e.getBoundingClientRect(),o=[];
