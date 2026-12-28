@@ -2798,7 +2798,7 @@ G("w.felder",1,"X","Flächenmodell",function(o){
 /* ---------- Halboffen ---------- */
 var W_HB=[
   {t:"Für ein Wochenende auf der Hütte sagt der Wetterbericht für Samstag mit Wahrscheinlichkeit $a und für Sonntag mit Wahrscheinlichkeit $b Regen voraus. Das Wetter der beiden Tage wird als unabhängig angenommen.",q:"dass es an mindestens einem der beiden Tage nicht regnet",f:function(a,b){ return 1-a*b; },w:function(a,b){ return "Gegenereignis „beide Tage Regen“: "+M("1 - "+num(a)+" * "+num(b)); }},
-  {t:"Ein Bergführer kontrolliert zwei Lawinenverschüttetensuchgeräte. Jedes ist unabhängig vom anderen mit Wahrscheinlichkeit $a voll geladen, das zweite mit $b.",q:"dass genau eines der beiden Geräte voll geladen ist",f:function(a,b){ return a*(1-b)+(1-a)*b; },w:function(a,b){ return M(num(a)+" * "+num(r4(1-b))+" + "+num(r4(1-a))+" * "+num(b)); }},
+  {t:"Ein Bergführer kontrolliert zwei Lawinenverschüttetensuchgeräte. Das erste ist mit Wahrscheinlichkeit $a voll geladen, das zweite unabhängig davon mit Wahrscheinlichkeit $b.",q:"dass genau eines der beiden Geräte voll geladen ist",f:function(a,b){ return a*(1-b)+(1-a)*b; },w:function(a,b){ return M(num(a)+" * "+num(r4(1-b))+" + "+num(r4(1-a))+" * "+num(b)); }},
   {t:"Ein Wanderer trifft mit Wahrscheinlichkeit $a eine Gämse und unabhängig davon mit Wahrscheinlichkeit $b ein Murmeltier.",q:"dass er mindestens eines der beiden Tiere sieht",f:function(a,b){ return 1-(1-a)*(1-b); },w:function(a,b){ return "Gegenereignis „keines“: "+M("1 - "+num(r4(1-a))+" * "+num(r4(1-b))); }}];
 G("w.halb",1,"X","Zwei unabhängige Ereignisse",function(o){
   var c=o&&o.c!=null?W_HB[o.c]:pick(W_HB), a=pick([.2,.3,.4,.6,.7]), b=pick([.25,.35,.45,.55,.8]), r=c.f(a,b);

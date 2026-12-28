@@ -1,4 +1,6 @@
-import re,json,gzip,base64,os
+import re,json,gzip,base64,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode=True
+from antwort import antwort
 K=os.path.dirname(os.path.abspath(__file__))+'/'
 rd=lambda f:open(f,encoding='utf8').read()
 vor,br,css=rd(K+'vor.js'),rd(K+'bridge.js'),rd(K+'einheit.css')
@@ -19,6 +21,7 @@ def modul(k):
     t=''.join(teile)
     for a,b in ERS.get(k,[]):
         assert a in t,(k,a); t=t.replace(a,b)
+    if k in('huette','glockner'): t=antwort(k,t)
     if k=='integral': t=re.sub(r'String\((idx3\(s\.id\)|i|k)\+1\)\.padStart\(2,"0"\)',r'NR3(\1)',t); assert 'padStart(2' not in t[t.index('const S3'):]
     title=re.search(r'<title>.*?</title>',t).group(0); t=t.replace(title,'',1)
     return ('<!DOCTYPE html><html lang="de-AT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'+title+f'<script>{vor}</script></head><body>'
