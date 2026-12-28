@@ -32,10 +32,10 @@
   };
 
   /* ---------- Terme: eine Zahl einsetzen ---------- */
-  /* links: Text der Angabe, P: Funktion der Angabe, Q: Funktion der Antwort, y: kommt y vor? */
-  AB.term=function(P,Q,y,li,re){
-    var W=[2,3,1,-1,4,5], i, e, l, r; for(i=0;i<W.length;i++){ e={x:W[i],y:1}; l=P(e); r=Q(e); if(isFinite(l)&&isFinite(r)&&abs(l-r)>1e-9) break; } if(i===W.length) return null;
-    return {b:AB.waage(l,r,li||"Angabe",re||"dein Term",W[i]).b,s:"Mach die Probe mit "+D("x = "+W[i]+(y?" und y = 1":""))+": "+(li||"Die Angabe")+" ergibt "+z(l)+", "+(re||"dein Term")+" ergibt "+z(r)+". Gleichwertige Terme liefern immer dasselbe."};
+  /* P: Funktion der Angabe, Q: Funktion der Antwort, y: zweite Variable (true: y), sie bekommt den Wert 1. li, re: Texte dazu, n: Name der Variablen */
+  AB.term=function(P,Q,y,li,re,n){
+    n=n||"x"; if(y===true) y="y"; var W=[2,3,1,-1,4,5], i, e, l, r; for(i=0;i<W.length;i++){ e={}; if(y) e[y]=1; e[n]=W[i]; l=P(e); r=Q(e); if(isFinite(l)&&isFinite(r)&&abs(l-r)>1e-9) break; } if(i===W.length) return null;
+    return {b:AB.waage(l,r,li||"Angabe",re||"dein Term",W[i]).b,s:"Mach die Probe mit "+D(n+" = "+W[i]+(y?" und "+y+" = 1":""))+": "+(li||"Die Angabe")+" ergibt "+z(l)+", "+(re||"dein Term")+" ergibt "+z(r)+". Gleichwertige Terme liefern immer dasselbe."};
   };
   /* (A + B)² oder (A + B)(C + D) als Fläche: die gemischten Teilprodukte fehlen */
   AB.flaeche=function(A,B,C,D2,ac,bd,ad,bc,satz){
@@ -57,10 +57,10 @@
     for(i=0;i<n;i++) E("text",{class:"ab-t ab-ink",x:x0+i*50+27,y:30,"text-anchor":"middle"},s,Math.pow(2,n-1-i)); R.forEach(function(r){ E("text",{class:"ab-t ab-"+r[2],x:x0-8,y:r[1]+29,"text-anchor":"end"},s,r[3]); r[0].split("").forEach(function(c,i){ kasten(s,x0+(n-r[0].length+i)*50+5,r[1],c,r[2],c==="1"); }); });
     return {b:s,s:D(z(v))+" wäre im Dualsystem "+b+". Gegeben ist "+a+"."};
   };
-  function dez(v){ var g=Math.floor(abs(v)*1e6)/1e6*(v<0?-1:1); return abs(+v.toFixed(6)-v)>1e-9?(g<0?"−":"")+abs(g).toFixed(6).replace(".",",")+"…":z(v,6); }
+  function dez(v){ if(abs(v)>=1e12) return "eine riesige Zahl"; if(v&&abs(v)<1e-6) return "fast 0"; var g=Math.floor(abs(v)*1e6)/1e6*(v<0?-1:1); return abs(+v.toFixed(6)-v)>1e-9?(g<0?"−":"")+abs(g).toFixed(6).replace(".",",")+"…":z(v,6); }
   AB.dez=dez;
   AB.zwischen=function(v,L,H,lt,ht){
-    if(!isFinite(v)||(v>L+1e-9&&v<H-1e-9)) return null; var a=max(min(L,H)-1.2,min(H+1.2,v)), w=a===v, x=rand([L,H,a],.22), F=feld(x[0],x[1],-1,1,{leer:true,nackt:true,H:120}); F.strecke([F.x0,0],[F.x1,0],"st",2.4); F.strecke([L,0],[H,0],"geg",7); F.punkt([L,0],"geg",lt,0,-18); F.punkt([H,0],"geg",ht,0,-18); if(w) F.punkt([v,0],"dein",z(v,3),0,32);
+    if(!isFinite(v)||(v>L+1e-9&&v<H-1e-9)) return null; var a=max(min(L,H)-1.2,min(H+1.2,v)), w=a===v, x=rand(w?[L,H,a]:[L,H],w?.22:.6), F=feld(x[0],x[1],-1,1,{leer:true,nackt:true,H:120}); F.strecke([F.x0,0],[F.x1,0],"st",2.4); F.strecke([L,0],[H,0],"geg",7); F.punkt([L,0],"geg",lt,4,-18,"end"); F.punkt([H,0],"geg",ht,-4,-18,"start"); if(w) F.punkt([v,0],"dein",z(v,3),0,32);
     return {b:F.svg,s:nah(v,L,1e-9)||nah(v,H,1e-9)?"Das ist eine der beiden Zahlen selbst. Gesucht ist eine, die dazwischen liegt.":D("Deine Zahl")+" ist "+dez3(v)+". Die Grenzen sind "+dez3(L)+" und "+dez3(H)+", sie liegt also "+(v>H?"rechts":"links")+" davon."};
   };
   function dez3(v){ return (abs(+v.toFixed(3)-v)>1e-9?"ungefähr ":"")+z(v,3); }
@@ -68,11 +68,11 @@
   /* ---------- Prozente ---------- */
   AB.faktor=function(v,p,up){
     if(!(v>0)) return null; var q=(v-1)*100;
-    return {b:v<4?AB.streifen([[100,"vorher","geg"],[100*v,"mal "+z(v,4),"dein"]]):null,s:"Mit dem Faktor "+D(z(v,4))+" werden aus 100 € "+(v<1?"nur ":"")+AB.geld(100*v)+" €. Das sind "+(abs(q)<1e-9?"genau gleich viele":z(abs(q),2)+" % "+(q>0?"mehr":"weniger"))+", verlangt sind "+p+" % "+(up?"mehr":"weniger")+"."};
+    return {b:v<4?AB.streifen([[100,"vorher","geg"],[100*v,"mal "+z(v,4),"dein"]]):null,s:"Mit dem Faktor "+D(z(v,4))+" werden aus 100 € "+(v<1?"nur ":"")+AB.geld(100*v)+" €. Das sind "+(abs(q)<1e-9?"genau gleich viele":z(abs(q),2)+" % "+(q>0?"mehr":"weniger"))+", verlangt sind "+z(p)+" % "+(up?"mehr":"weniger")+"."};
   };
   AB.neuwert=function(v,g,p,up){
     var d=g*p/100, q=(v-g)/g*100; if(!(v>=0)) return null;
-    return {b:v>0&&v<g*3?AB.streifen([[g,"vorher","geg"],[v,"dein neuer Wert","dein"]]):null,s:nah(v,d,.011)?"Das ist erst die Änderung. Sie muss noch "+(up?"zu den "+z(g)+" € dazu":"von den "+z(g)+" € weg")+".":(q>0)!==up&&abs(q)>1e-9?D(AB.geld(v)+" €")+" sind "+(q>0?"mehr":"weniger")+" als "+z(g)+" €. "+(up?"Erhöht heißt, es wird mehr.":"Gesenkt heißt, es wird weniger."):"Von "+z(g)+" € auf "+D(AB.geld(v)+" €")+" sind es "+z(abs(q),1)+" % "+(q>0?"mehr":"weniger")+", verlangt sind "+p+" %."};
+    return {b:v>0&&v<g*3?AB.streifen([[g,"vorher","geg"],[v,"dein neuer Wert","dein"]]):null,s:nah(v,d,.011)?"Das ist erst die Änderung. Sie muss noch "+(up?"zu den "+z(g)+" € dazu":"von den "+z(g)+" € weg")+".":(q>0)!==up&&abs(q)>1e-9?D(AB.geld(v)+" €")+" sind "+(q>0?"mehr":"weniger")+" als "+z(g)+" €. "+(up?"Erhöht heißt, es wird mehr.":"Gesenkt heißt, es wird weniger."):abs(abs(q)-p)<.05?"Das ist sehr nah dran. Schau, ob du dich beim Rechnen oder Runden vertan hast.":"Von "+z(g)+" € auf "+D(AB.geld(v)+" €")+" sind es "+z(abs(q),1)+" % "+(q>0?"mehr":"weniger")+", verlangt sind "+p+" %."};
   };
 
   /* ---------- Funktionen ---------- */
@@ -117,11 +117,12 @@
     F.strecke([P[0]-40*g[0],P[1]-40*g[1]],[P[0]+40*g[0],P[1]+40*g[1]],"hilf"); for(i=0;i<Math.floor(abs(m)+1e-9);i++) F.pfeil([P[0]+s*i*g[0],P[1]+s*i*g[1]],[P[0]+s*(i+1)*g[0],P[1]+s*(i+1)*g[1]],"dein"); F.punkt(P,"geg","t = 0",0,-16); F.punkt(Q,"ziel","Q",0,-16); if(m===v&&!nah(v,t)) F.punkt(Z,"dein");
     return {b:F.svg,s:"Mit "+D("t = "+z(v))+" landest du bei ("+z(N[0])+" | "+z(N[1])+"). "+(v*t<0?"Q liegt von t = 0 aus auf der anderen Seite.":abs(v)>abs(t)?"Q liegt schon vorher.":"Bis Q ist es noch weiter.")};
   };
-  AB.dreiecksflaeche=function(a,b,g,v){
-    var G=Math.PI/180, r=a*b*Math.sin(g*G)/2, B=[b*Math.cos(g*G),b*Math.sin(g*G)], pa=nah(v,2*r,.02), re=nah(v,a*b/2,.011), co=nah(v,abs(a*b*Math.cos(g*G)/2),.02), x=rand([0,a,B[0],a+B[0]],.1), F=feld(x[0],x[1],-B[1]*.3,B[1]*1.2,{leer:true,nackt:true,gleich:true}), poly=function(P,c){ E("path",{class:"ab-r ab-"+c,d:"M"+P.map(function(p){ return F.X(p[0]).toFixed(1)+" "+F.Y(p[1]).toFixed(1); }).join("L")+"Z"},F.svg); };
-    if(nah(v,r,.02)) return null; if(!pa&&!re&&!co) return nah(v,abs(a*b*Math.sin(g)/2),.02)?{b:null,s:AB.RAD}:null;
-    if(pa) poly([[0,0],[a,0],[a+B[0],B[1]],B],"dein"); poly([[0,0],[a,0],B],"geg"); F.strecke(B,[B[0],0],"hilf"); if(B[0]<0||B[0]>a) F.strecke([min(0,B[0]),0],[max(a,B[0]),0],"hilf"); F.bogen([0,0],34,0,g,"geg",g+"°"); F.text([a/2,0],"a = "+a,"geg",0,26);
-    return {b:F.svg,s:pa?"a · b · sin γ ist die Fläche des ganzen Parallelogramms. Das Dreieck ist die Hälfte davon.":re?"½ · a · b gilt nur, wenn b senkrecht auf a steht. Hier ist die Höhe kürzer als b.":"Du hast mit dem Cosinus gerechnet. Die Höhe liegt dem Winkel γ gegenüber, dazu gehört der Sinus."};
+  /* n: Zahlen statt a, b und γ in den Sätzen */
+  AB.dreiecksflaeche=function(a,b,g,v,n){
+    n=n?[z(a)+" · "+z(b),g+"°",z(a)+" m"]:["a · b","γ","a = "+z(a)]; var G=Math.PI/180, r=a*b*Math.sin(g*G)/2, B=[b*Math.cos(g*G),b*Math.sin(g*G)], pa=nah(v,2*r,.02), re=nah(v,a*b/2,.011), co=nah(v,abs(a*b*Math.cos(g*G)/2),.02), x=rand([0,a,B[0],a+B[0]],.1), F=feld(x[0],x[1],-B[1]*.3,B[1]*1.2,{leer:true,nackt:true,gleich:true}), poly=function(P,c){ E("path",{class:"ab-r ab-"+c,d:"M"+P.map(function(p){ return F.X(p[0]).toFixed(1)+" "+F.Y(p[1]).toFixed(1); }).join("L")+"Z"},F.svg); };
+    if(nah(v,r,.02)) return null; if(!pa&&!re&&!co) return nah(v,abs(a*b*Math.sin(g)/2),.02)?{b:null,s:AB.RAD}:v>a*b/2?{b:null,s:"Größer als ½ · "+z(a)+" · "+z(b)+" = "+z(a*b/2)+" kann die Fläche nicht sein. So groß wäre sie bei einem rechten Winkel."}:null;
+    if(pa) poly([[0,0],[a,0],[a+B[0],B[1]],B],"dein"); poly([[0,0],[a,0],B],"geg"); F.strecke(B,[B[0],0],"hilf"); if(B[0]<0||B[0]>a) F.strecke([min(0,B[0]),0],[max(a,B[0]),0],"hilf"); F.bogen([0,0],34,0,g,"geg",g+"°"); F.text([a/2,0],n[2],"geg",0,26);
+    return {b:F.svg,s:pa?n[0]+" · sin "+n[1]+" ist die Fläche des ganzen Parallelogramms. Das Dreieck ist die Hälfte davon.":re?"½ · "+n[0]+" gilt nur, wenn die beiden Seiten senkrecht aufeinander stehen. Hier ist die Höhe kürzer.":"Du hast mit dem Cosinus gerechnet. Die Höhe liegt dem Winkel "+n[1]+" gegenüber, dazu gehört der Sinus."};
   };
   AB.punktBild=function(L,x0,y0,V){
     var F=feld(-4.6,4.6,-4.6,4.6,{H:360,gleich:true}); F.gerade(L[0][0],L[0][1],"geg"); F.gerade(L[1][0],L[1][1],"geg2"); if(abs(V[0])<=6&&abs(V[1])<=4.6) F.punkt(V,"dein","("+z(V[0])+" | "+z(V[1])+")",0,V[1]>y0?-16:30);

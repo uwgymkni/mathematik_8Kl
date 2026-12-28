@@ -49,12 +49,17 @@ def antwort(k,t):
         t=t[:j]+'bild:function(V,roh){ '+js+' },'+t[j:]
     def alle(fn,js,nr=1): setz(fn,'if(!V.every(isFinite)) return null; '+js,nr)      # nur mit vollständigen Eingaben
     def falsch(fn,js,nr=1): setz(fn,'var i=AB.erste(V.map(function(v,j){ return this.fields[j].test?AB.anteil(v):v; },this),this.fields); if(i<0) return null; '+js,nr)   # i: erstes falsches Feld
+    def fest(id_,js):
+        nonlocal t
+        a='T("'+id_+'",'; assert t.count(a)==1,(k,id_); i=t.index(a); j=t.index('fmt:"input",',i); assert t.find('\nT("',i+5)>j,id_
+        t=t[:j]+'bild:function(V,roh){ var i=AB.erste(V,this.fields); if(i<0) return null; '+js+' },'+t[j:]
     if k=='huette':   # x¹ ausgeschrieben sieht seltsam aus
         i=t.index('function t12Of('); j=t.index('\n}',i); s=t[i:j]; assert s.count('x^"+(n-1)')==4; t=t[:i]+s.replace('x^"+(n-1)','x"+(n>2?"^"+(n-1):"")')+t[j:]
-    (huette if k=='huette' else glockner)(setz,alle,falsch); return t
-def huette(setz,alle,falsch):
-    RE='var ys=[], al=0, j; for(j=0;j<n;j++) ys.push(f(a+(j+i)*w)); for(j=0;j<=n;j++) al+=f(a+j*w); '
+    huette(setz,alle,falsch,fest) if k=='huette' else glockner(setz,alle,falsch); return t
+def huette(setz,alle,falsch,fest):
+    RE='var ys=[], al=0, j; for(j=0;j<n;j++) ys.push(f(a+(j+i)*w)); for(j=0;j<=n;j++) al+=f(a+j*w); if(AB.nah(f(a),0,1e-9)||AB.nah(f(a+n*w),0,1e-9)) al=null; var L=this.fields; if(AB.nah(V[0],L[1].r,.002)&&AB.nah(V[1],L[0].r,.002)) return AB.satz("Die beiden Werte sind vertauscht. Bei der Untersumme bleiben alle Rechtecke unter dem Graphen, sie ist die kleinere."); '
     falsch('st.wert',RE+'return AB.summe(V[i],ys,w,i,al,f,a);')
+    fest('s3','var f=S3F, a=0, n=4, w=.5; '+RE+'return AB.summe(V[i],ys,w,i,al,f,a);')   # die erste Aufgabe der Station hat feste Zahlen
     falsch('s9Of','return AB.summe(V[i],i?ys.slice(1):ys.slice(0,4),w,i,ys.reduce(function(s,v){ return s+v; },0));')
     falsch('s13Of','var u=D/V[0]; return !(V[0]>0)?null:Math.round(V[0])!==V[0]?AB.satz("Streifen gibt es nur ganze. Rund auf, damit der Unterschied sicher klein genug ist."):AB.satz("Mach die Probe: Mit "+AB.D(num(V[0])+" Streifen")+" ist der Unterschied O − U = "+num(D)+" : "+num(V[0])+(AB.nah(u,+u.toFixed(3),1e-9)?" = ":" ≈ ")+num(+u.toFixed(u<.1?4:3))+". "+(u<tol-1e-12?"Das reicht, es geht aber auch schon mit weniger Streifen.":"Er soll kleiner als "+num(tol)+" sein."));')
     ST='var Q=AB.lies(roh[0],["x","C"]); if(!Q) return null; var q=function(x){ return Q({x:x,C:0}); }, f=pfn(fc), r=AB.ableitprobe(q,f); '
@@ -84,6 +89,7 @@ def huette(setz,alle,falsch):
     falsch('r5Of','return '+PI%'(Math.PI*h*h/(2*k))'+'AB.nah(V[0],Math.PI*h*h/k,.02)?AB.satz("Das ist der Zylinder rundherum. Das Paraboloid füllt genau die Hälfte davon."):null;')
     falsch('w12Of','return AB.satz(AB.nah(V[0],J/Vin,.011)?"Es gehört umgekehrt: Dividiert wird durch das Integral ohne a.":"Mach die Probe: Mit "+AB.D("a = "+num(V[0]))+" ist das Integral "+num(V[0]*J)+". Es soll "+num(Vin)+" sein.");')
     falsch('r7Of','return AB.satz(V[0]<0?"Der Graph liegt über der Achse, das Integral ist deshalb positiv.":AB.nah(V[0],k/n,.011)?"Beim Integrieren steigt die Hochzahl um 1. Aus −"+n+" wird −"+(n-1)+", und durch diese neue Hochzahl wird dividiert.":AB.nah(V[0],k,.011)?"Das ist der Funktionswert bei x = 1, also die Höhe der Kurve am linken Rand. Gesucht ist die Fläche rechts davon.":"Setz zur Probe statt ∞ eine große Zahl ein, zum Beispiel b = 100. Der zweite Summand ist dann schon fast 0.");')
+    falsch('r6Of','var ru=/Kreis/.test(Q.t), G=numInt(function(z){ return Math.sqrt(Q.A(z)/(ru?Math.PI:1)); },Q.z[0],Q.z[1],800), r; if(AB.nah(V[0],G,.011)||ru&&AB.nah(V[0],G*Math.PI,.011)) return AB.satz("Du hast "+(ru?"den Radius":"die Seitenlänge")+" integriert. Gebraucht wird in jeder Höhe der Flächeninhalt des Querschnitts, also zuerst quadrieren."); if(ru&&AB.nah(V[0],Q.V/Math.PI,.011)) return AB.satz("Der Faktor π fehlt noch."); if(V[0]<=0) return AB.satz("Ein Volumen ist immer größer als 0."); r=AB.gleichgross(Q.A,Q.z[0],Q.z[1],V[0]); r.s="Hier ist zu jeder Höhe z der Inhalt des Querschnitts aufgetragen. Die Fläche unter der Kurve ist das Volumen. "+r.s; return r;')
     falsch('r8Of','return AB.satz(AB.nah(V[0],h-1,.011)?"So hoch steht die Flüssigkeit über dem Boden. Gemessen wird aber vom Nullpunkt aus, der Boden liegt bei y = 1.":!(V[0]>1)?"Der Boden des Glases liegt bei y = 1, die Marke muss darüber sein.":V[0]>10?"Das Glas ist nur 10 cm hoch.":"Mach die Probe: Bis zur Höhe "+AB.D(num(V[0])+" cm")+" passen "+num(Math.PI/2*(V[0]-1)*(V[0]-1),1)+" ml ins Glas. Es sollen "+num(Vml)+" ml sein.");')
 def glockner(setz,alle,falsch):
     falsch('w.halb','var v=AB.anteil(V[0],r), n=function(x){ return AB.nah(v,x,.0011)&&!AB.nah(r,x,.0011); }; return v>1||v<0?AB.satz("Eine Wahrscheinlichkeit liegt immer zwischen 0 und 1."):n(a+b)?AB.satz("Du hast addiert. Der Fall, dass beides eintritt, zählt dabei doppelt."):n(a*b)?AB.satz("Das ist die Wahrscheinlichkeit, dass beides eintritt."):n((1-a)*(1-b))?AB.satz("Das ist die Wahrscheinlichkeit, dass keines der beiden Ereignisse eintritt."):n(1-r)?AB.satz("Das ist die Wahrscheinlichkeit für das Gegenteil."):n(a*(1-b))||n(b*(1-a))?AB.satz("Das ist nur einer der möglichen Fälle."):AB.satz("Es gibt vier Fälle: beides, nur das erste, nur das zweite, keines. Zusammen haben sie die Wahrscheinlichkeit 1. Such die Fälle, die hier passen.");')
