@@ -2,6 +2,25 @@
 <html lang="de-AT">
 <head>
 <meta charset="utf-8">
+<script id="schutz">/* Schutz vor Browser-Erweiterungen (29.12.2026): Manche ersetzen append und Verwandte durch eigene Fassungen, die an reinem Text scheitern
+   („element.nodeName.toLowerCase“, Safari). Hier wird Text vorher zu einem Textknoten, egal wer zuerst da war. */
+(function () {
+  var K = ['append', 'prepend', 'replaceChildren', 'before', 'after', 'replaceWith'], tief = 0;
+  function einer(P, n) {
+    var echt = P[n], innen = echt; if (!echt || echt.om) return;
+    function ich() {
+      for (var a = [], i = 0; i < arguments.length; i++) { var x = arguments[i]; a.push(x && x.nodeType ? x : document.createTextNode(String(x))); }
+      if (!a.length) { if (n === 'replaceChildren') this.textContent = ''; else if (n === 'replaceWith') this.remove(); return; }
+      if (tief) return echt.apply(this, a);
+      tief++; try { return innen.apply(this, a); } finally { tief--; }
+    }
+    ich.om = 1;
+    try { Object.defineProperty(P, n, { configurable: true, enumerable: true, get: function () { return ich; }, set: function (v) { if (typeof v === 'function' && v !== ich) innen = v; } }); } catch (e) { }
+  }
+  function setz() { [Element, CharacterData, DocumentFragment, Document].forEach(function (C) { K.forEach(function (n) { if (Object.prototype.hasOwnProperty.call(C.prototype, n)) einer(C.prototype, n); }); }); }
+  setz(); document.addEventListener('DOMContentLoaded', setz); addEventListener('load', setz);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/oberstufe.webmanifest"><link rel="apple-touch-icon" href="/symbol.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mathe 8">
@@ -227,7 +246,7 @@ async function auf(m, h) {
   if (CUR === m) { if (h !== H) { H = h; sag({ nav: innen(m, h) || '#' + (m === 'integral' ? '/' : 'start') }); ort(); } return; }
   CUR = m; H = h; modul.classList.remove('da'); start.hidden = wied.hidden = true; modul.hidden = false; leiste(); ort();
   const css = [...document.querySelectorAll('style')][0].textContent, src = await pack(m); if (nr !== lauf) return;
-  const vor = `<script>window.OM8=${JSON.stringify({ m, mode: MODE, th: TH, fz: FZ[FI], fi: FI })};<\/script><style>${css}</style>`;
+  const vor = $('#schutz').outerHTML + `<script>window.OM8=${JSON.stringify({ m, mode: MODE, th: TH, fz: FZ[FI], fi: FI })};<\/script><style>${css}</style>`;
   if (url) URL.revokeObjectURL(url);
   url = URL.createObjectURL(new Blob([src.replace('<head>', () => '<head>' + vor)], { type: 'text/html' }));
   /* Jedes Modul bekommt einen frischen Rahmen, sonst sammeln sich in der Zurück-Taste tote Einträge */

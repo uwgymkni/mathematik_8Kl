@@ -78,7 +78,7 @@ async function auf(m, h) {
   if (CUR === m) { if (h !== H) { H = h; sag({ nav: innen(m, h) || '#' + (m === 'integral' ? '/' : 'start') }); ort(); } return; }
   CUR = m; H = h; modul.classList.remove('da'); start.hidden = wied.hidden = true; modul.hidden = false; leiste(); ort();
   const css = [...document.querySelectorAll('style')][0].textContent, src = await pack(m); if (nr !== lauf) return;
-  const vor = `<script>window.OM8=${JSON.stringify({ m, mode: MODE, th: TH, fz: FZ[FI], fi: FI })};<\/script><style>${css}</style>`;
+  const vor = $('#schutz').outerHTML + `<script>window.OM8=${JSON.stringify({ m, mode: MODE, th: TH, fz: FZ[FI], fi: FI })};<\/script><style>${css}</style>`;
   if (url) URL.revokeObjectURL(url);
   url = URL.createObjectURL(new Blob([src.replace('<head>', () => '<head>' + vor)], { type: 'text/html' }));
   /* Jedes Modul bekommt einen frischen Rahmen, sonst sammeln sich in der Zurück-Taste tote Einträge */
