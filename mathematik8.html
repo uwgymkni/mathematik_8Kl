@@ -15,7 +15,11 @@
       tief++; try { return innen.apply(this, a); } finally { tief--; }
     }
     ich.om = 1;
-    try { Object.defineProperty(P, n, { configurable: true, enumerable: true, get: function () { return ich; }, set: function (v) { if (typeof v === 'function' && v !== ich) innen = v; } }); } catch (e) { }
+    try { Object.defineProperty(P, n, { configurable: true, enumerable: true, get: function () { return ich; }, set: function (v) {
+      /* Eine Seite darf am einzelnen Element eine eigene Eigenschaft „after“ anlegen, das geht den Schutz nichts an */
+      if (this !== P) Object.defineProperty(this, n, { value: v, configurable: true, enumerable: true, writable: true });
+      else if (typeof v === 'function' && v !== ich) innen = v;
+    } }); } catch (e) { }
   }
   function setz() { [Element, CharacterData, DocumentFragment, Document].forEach(function (C) { K.forEach(function (n) { if (Object.prototype.hasOwnProperty.call(C.prototype, n)) einer(C.prototype, n); }); }); }
   setz(); document.addEventListener('DOMContentLoaded', setz); addEventListener('load', setz);
