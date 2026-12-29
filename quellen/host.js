@@ -86,6 +86,7 @@ async function auf(m, h) {
   fr.onload = () => { modul.classList.add('da'); try { fr.contentWindow.focus({ preventScroll: true }); } catch (_) { } };
   fr.title = MOD[m].n; fr.src = url + innen(m, h);
 }
+setTimeout(setz);
 function zuhause(w) { lauf++; CUR = null; H = ''; modul.hidden = true; start.hidden = !!w; wied.hidden = !w; const neu = fr.cloneNode(); neu.removeAttribute('src'); fr.replaceWith(neu); fr = neu; document.title = (w ? 'Wiederholen · ' : '') + 'Mathematik 8. Klasse · OpenMath'; leiste(); malen(); if (w) wied.scrollTop = 0; }
 function weg() {
   const q = decodeURIComponent(location.hash.slice(1)).replace(/^schritt\b.*/, 'glas/1'), i = q.indexOf('/'), m = i < 0 ? q : q.slice(0, i);
@@ -208,7 +209,7 @@ addEventListener('keydown', e => { if (e.key === '/' && !document.querySelector(
 
 /* Einstellungen: gelten in allen Modulen */
 const ein = $('#ein'); $('#rad').onclick = () => { setz(); ein.showModal(); };
-function setz() { $('#fw').textContent = Math.round(FZ[FI] * 100) + ' %'; $('#fm').disabled = FI === 0; $('#fp').disabled = FI === FZ.length - 1; $$('#farbe button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === TH))); $('#voll').textContent = document.fullscreenElement ? 'Beenden' : 'Einschalten'; }
+function setz() { wied.style.zoom = FZ[FI]; $('#fw').textContent = Math.round(FZ[FI] * 100) + ' %'; $('#fm').disabled = FI === 0; $('#fp').disabled = FI === FZ.length - 1; $$('#farbe button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === TH))); $('#voll').textContent = document.fullscreenElement ? 'Beenden' : 'Einschalten'; }
 const schrift = d => { FI = Math.max(0, Math.min(FZ.length - 1, FI + d)); LS.set('om-fz', FI); setz(); sag({ fz: FZ[FI], fi: FI }); };
 $('#fm').onclick = () => schrift(-1); $('#fp').onclick = () => schrift(1);
 $$('#farbe button').forEach(b => b.onclick = () => { TH = b.dataset.t; LS.set('om-theme', TH); setz(); leiste(); sag({ th: TH }); });

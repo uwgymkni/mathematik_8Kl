@@ -19,7 +19,10 @@ DEUTE=flick(rd('deute.js'),[("  if (g(v, 2 * r)) return 'Das ist genau doppelt s
 # Nach „Auswerten“ nur so weit rollen, dass das Eingabefeld sichtbar bleibt
 BILD1=flick(rd('antwortbild.js'),[('if(!r.height||r.bottom<=innerHeight-8) return; try{ e.scrollIntoView({block:r.height>innerHeight-140?"start":"nearest",behavior:','if(!r.height||r.bottom<=innerHeight-8) return; var a=fb.parentNode&&fb.parentNode.querySelector(".ans"), o=a?a.getBoundingClientRect().top-14:1e9; try{ scrollBy({top:Math.max(0,Math.min(r.bottom-innerHeight+18,o)),behavior:')])
 BILD4=flick(rd('antwortbild4.js'),[
-    ('D("Das rosa Rechteck")+" hat genau deinen Wert. So "','D("Das rosa Rechteck")+" ist so groß wie dein Ergebnis. So "'),
+    # Passt das Rechteck nicht ins Bild, steht dabei, wie weit es wirklich reicht
+    ('var tief=w[0]<-sp*.2; F.text([a,0]','var raus=abs(m-h)>1e-9; if(raus) F.text([(a+b)/2,m],(h>m?"↑":"↓")+" bis "+z(+h.toFixed(2)),"dein",0,h>m?22:-10); var tief=w[0]<-sp*.2; F.text([a,0]'),
+    ('return {b:F.svg,s:nah(v,r,.011)','return {b:F.svg,raus:raus,s:nah(v,r,.011)'),
+    ('D("Das rosa Rechteck")+" hat genau deinen Wert. So "','D("Das rosa Rechteck")+(raus?" reicht weit über das Bild hinaus. So ":" ist so groß wie dein Ergebnis. So ")'),
     ('D("Das rosa Rechteck")+" hat genau deinen Wert. Es ist "','D("Das rosa Rechteck")+" ist so groß wie dein Ergebnis. Es ist "'),
     ('nah(v,r,.011)?"Rechteck und Fläche sind gleich groß."','nah(v,r,.011)?"Dein Ergebnis liegt ganz knapp daneben. Rechne noch einmal genau nach."'),
     # Gold bleibt gold: Rosa nur dort, wo es nicht gefragt ist, dazu ein rosa Balken unter der Achse über den ganzen Bereich der Antwort
@@ -40,10 +43,10 @@ BILD4=flick(rd('antwortbild4.js'),[
     ('"Gefragt ist die goldene Fläche. Die ganze Fläche unter der Kurve ist 1, "+(v>r?"dein Wert ist dafür zu groß.":"dein Wert ist dafür zu klein.")','"Gefragt ist die goldene Fläche. Schätz am Bild, welcher Teil von 100 % golden ist: Dein Wert ist "+(v>r?"zu groß.":"zu klein.")')])
 MOTOR='''/* Zahl falsch: sagen, was vermutlich passiert ist (deute). Wahrscheinlichkeiten dürfen auch in Prozent dastehen. */
 function zvDeut(old){ var F=(old.rows||[]).filter(function(o){ return o.f&&typeof o.f.r==="number"; }); if(!F.length||F.length!==old.rows.length) return "";
-  var V=F.map(function(o){ var v=zvZahl(o.inp.value); return o.f.test&&o.f.r<=1&&v>1&&v<=100?v/100:v; }), R=F.map(function(o){ return o.f.r; }); var t=F.length>1?deute(V,R):deute(V[0],R[0]);
+  var V=F.map(function(o){ var v=zvZahl(o.inp.value,o.f); return o.f.test&&o.f.r<=1&&v>1&&v<=100?v/100:v; }), R=F.map(function(o){ return o.f.r; }); var t=F.length>1?deute(V,R):deute(V[0],R[0]);
   /* Prozent und Gegenteil gibt es nur bei Wahrscheinlichkeiten (Felder mit test) */
   return F.every(function(o){ return o.f.test; })?t:t.replace(/Das ist der Rest auf 1, also das Gegenteil von dem, was gefragt ist\\./,"").replace("Die Ziffern stimmen. Hast du Prozent und Dezimalzahl verwechselt?","Die Ziffern stimmen, das Komma sitzt falsch.").trim(); }
-function zvZahl(s){ s=String(s).trim().replace(/\\s|%/g,"").replace(/[−–]/g,"-").replace(",","."); var m=/^(-?[\\d.]+)\\/([\\d.]+)$/.exec(s); return m?+m[1]/+m[2]:/^-?[\\d.]+$/.test(s)?+s:NaN; }
+function zvZahl(s,f){ if(f&&f.test&&/%/.test(s)) return zvZahl(String(s).replace(/%/g,""))/100; s=String(s).trim().replace(/\\s|%/g,"").replace(/[−–]/g,"-").replace(",","."); var m=/^(-?[\\d.]+)\\/([\\d.]+)$/.exec(s); return m?+m[1]/+m[2]:/^-?[\\d.]+$/.test(s)?+s:NaN; }
 /* steht ein Bild dabei, bleibt von der allgemeinen Deutung nur, was sicher dazupasst */
 function dtKurz(t){ var p=/^(Eine der beiden Zahlen stimmt schon\\. |Nur eine Zahl stimmt noch nicht\\. )/.exec(t), r=p?t.slice(p[0].length):t; return (p?p[0]:"")+(/^(Beide Zahlen stimmen|Die Beträge stimmen|Der Betrag stimmt)/.test(r)?r:""); }
 var ZV2=false;   /* erst im zweiten Anlauf richtig: zählt für den Klettergarten noch nicht als gekonnt */
@@ -52,21 +55,26 @@ def antwort(k,t):
     def e(a,b):
         nonlocal t
         assert t.count(a)==1,(k,t.count(a),a[:90]); t=t.replace(a,b)
+    # Leere Felder heißen leer. Ein Prozentzeichen zählt: 0,59 % ist nicht 0,59
+    e('function judge(f,raw){','function judge(f,raw){\n    if(!String(raw).trim()) return {ok:false,note:"Hier steht nichts. "};')
+    e('if(f.test) return {ok:!!f.test(v),note:f.testNote&&!f.test(v)?f.testNote(v):""};','var pz=/%/.test(raw); if(pz&&!f.test&&!/%/.test((f.l||"")+(f.u||""))&&!/in Prozent|viele? Prozent|Prozentsatz/i.test(sp.q||"")) return {ok:false,note:"Gefragt ist hier keine Prozentzahl. Lass das Zeichen % weg. "};\n    if(f.test) return {ok:!!f.test(v,pz),note:f.testNote&&!f.test(v,pz)?f.testNote(v,pz):""};')
     e('function taskCard(sp,cx){',DEUTE+MOTOR+rd('zwilling.js')+BILD1+rd('antwortbild2.js')+BILD4+(INTEGRAL if k=='huette' else '')+'function taskCard(sp,cx){')
     e('right.append(acts,hints,fb);\n  card.append(post,solHost);\n  var phase=0;\n  function evaluate(){','''var bildb=h("div",{});
   /* sp.bild(V, roh): V sind die eingegebenen Zahlen, roh die Eingaben als Text */
-  function zeigBild(roh,ok){ var r=null, V; if(sp.bild&&roh&&roh.length){ V=roh.map(zvZahl); try{ r=AB.el(AB.ehrlich(sp,V,roh,ok)); }catch(e){ if(window.console) console.error(cx.kind,e); } } clr(bildb); if(r){ AB.platz(bildb,left,right); bildb.append(r); } return !!r; }
+  function zeigBild(roh,ok){ var r=null, V; if(sp.bild&&roh&&roh.length){ V=roh.map(function(s,i){ return zvZahl(s,(sp.fields||[])[i]); }); try{ r=AB.el(AB.ehrlich(sp,V,roh,ok)); }catch(e){ if(window.console) console.error(cx.kind,e); } } clr(bildb); if(r){ AB.platz(bildb,left,right); bildb.append(r); } return !!r; }
   right.append(acts,hints,fb,bildb);
   card.append(post,solHost);
-  var phase=0, zvB=null;
+  var phase=0, zvB=null, zvS='';
   function evaluate(force){''')
     e('''if(rd!==true){ fb.hidden=false; fb.className="fb"; fb.innerHTML=rd; return; }
     var res=R.check(); tries++;''','''if(rd!==true&&!force){ fb.hidden=false; fb.className="fb"; fb.innerHTML=rd; return; }
+    /* Zweimal getippt oder nichts geändert: Der zweite Versuch bleibt erhalten */
+    if(zvB&&!force&&JSON.stringify(zvSnap(R))===zvS){ if(!fb.querySelector(".zvg")) fb.insertAdjacentHTML("beforeend"," <span class='zvg'>Das ist noch dieselbe Antwort. Ändere sie oder tipp auf „Lösung zeigen“.</span>"); return; }
     /* Zweiter Versuch: erst ein Hinweis, die Lösung kommt danach */
     var zv=!force&&!tries&&zvOK(sp)?zvSnap(R):null, dt=zv&&R.rows?zvDeut(R):"";
     if(zvB&&R.rows) R.rows.forEach(function(o){ if(o.el) o.el.classList.remove("ok","no"); });
     var res; try{ res=R.check(); }catch(err){ if(!force) throw err; res={ok:false,frac:0,msg:""}; }
-    if(zv&&!res.ok){ tries=1; var R0=R; R=zvBack(sp,zv); var zm=zvMsg(sp,R0,R); R0.el.replaceWith(R.el); card.api.R=R;
+    if(zv&&!res.ok){ tries=1; var R0=R; R=zvBack(sp,zv); var zm=zvMsg(sp,R0,R); R0.el.replaceWith(R.el); card.api.R=R; zvS=JSON.stringify(zvSnap(R));
       var mb=zeigBild(zv.v); if(mb) dt=/Die Größe stimmt/.test(bildb.textContent)?"":dtKurz(dt); if(!dt&&!tipN&&tips.length&&!mb) tipB.click();
       fb.hidden=false; fb.className="fb zv"; fb.innerHTML="<b class='v'>Noch nicht.</b> "+(dt?dt+" ":"")+(dt&&(zm.indexOf("Eingaben")<0||/^(Eine der beiden|Nur eine Zahl)/.test(dt))?"":zm)+" "+(tipN&&!dt&&!mb?"Der Tipp hilft dir weiter. ":"")+"Du hast noch einen Versuch.";
       evB.textContent="Noch einmal auswerten"; zvB=btn("Lösung zeigen",function(){ evaluate(true); },"ghost"); evB.before(zvB); tidy(card); return; }
@@ -92,6 +100,10 @@ def antwort(k,t):
         nonlocal t
         a='T("'+id_+'",'; assert t.count(a)==1,(k,id_); i=t.index(a); j=t.index('fmt:"input",',i); assert t.find('\nT("',i+5)>j,id_
         t=t[:j]+'bild:function(V,roh){ var i=AB.erste(V,this.fields); if(i<0) return null; '+js+' },'+t[j:]
+    if k in('huette','glockner'): e('say.innerHTML="Markiert: "+M("x")+" von "','say.innerHTML="Markiert: "+M(/^[a-z] in /.test(sp.xl||"")?sp.xl.charAt(0):"x")+" von "')   # auf der Zeitachse t
+    if k=='huette':
+        e('K.f.replace("#",pstr(fc,"t"))','K.f.replace("#",function(){ return M(pstr(fc,"t")); })')
+        e('gfig(540,300,[-.5,t3+2],','gfig(540,300,[-.5,t3+5],')   # „t in Wochen“ lag auf dem Graphen
     if k=='huette':   # x¹ ausgeschrieben sieht seltsam aus
         i=t.index('function t12Of('); j=t.index('\n}',i); s=t[i:j]; assert s.count('x^"+(n-1)')==4; t=t[:i]+s.replace('x^"+(n-1)','x"+(n>2?"^"+(n-1):"")')+t[j:]
     if k=='t2':
@@ -101,6 +113,14 @@ def antwort(k,t):
         e('function again(c){ var n=mkCard(c.t);','function again(c){ if(c.sp.fmt!=="offen"&&ST.ans) delete ST.ans[c.t.id]; var n=mkCard(c.t);')
         e('if(b.dataset.sure){ render();','if(b.dataset.sure){ A.teile.forEach(function(t){ if(ST.ans) delete ST.ans[t.id]; }); save(); render();')
         return t
+    if k=='glockner':
+        e('test:function(v){ return Math.abs(v-r)<=tol||(o.pct!==false&&Math.abs(v/100-r)<=tol); }','test:function(v,pz){ var h=o.pct!==false&&Math.abs(v/100-r)<=tol; return pz?h:Math.abs(v-r)<=tol||(v>1&&h); }')
+        e('testNote:function(v){ return ','testNote:function(v,pz){ return pz&&Math.abs(v-r)<=tol?"Das Prozentzeichen macht den Unterschied: "+num(v)+" ist nicht dasselbe wie "+num(v)+" %. ":!pz&&v<=1&&o.pct!==false&&Math.abs(v/100-r)<=tol?num(v)+" wären "+num(v*100)+" %. Meinst du Prozent, dann rechne in eine Dezimalzahl um. ":')
+        # Gleich viele Treffer wie Nieten: Mit vertauschten Hochzahlen steht derselbe Term da, er darf nicht als falsch gelten
+        e('  return {fmt:"mc",pick:1,q:B.t+" "+B.X+" Welcher der folgenden Ausdrücke gibt die Wahrscheinlichkeit an, dass genau "','  if(n===2*k||p===q) pool.splice(2,1);\n  return {fmt:"mc",pick:1,q:B.t+" "+B.X+" Welcher der folgenden Ausdrücke gibt die Wahrscheinlichkeit an, dass genau "')
+        e('sy:o.sy||top/4}; }','sy:o.sy||[1,2,5].reduce(function(b,k){ var e=Math.pow(10,Math.floor(Math.log10(top/5))), s=[k*e,k*e*10].filter(function(x){ return top/x<=5.01; })[0]; return s<b?s:b; },1e9)}; }')   # Teilstriche bei runden Zahlen
+        t=t.replace('.textContent=num(Math.round(i*100)/100);','.textContent=num(Math.round(i*1e4)/1e4);')   # 0,075 stand als 0,08 an der Achse
+        e('e:"mindestens ein Regentag"','e:"mindestens einen Regentag",en:"mindestens ein Regentag"'); e('Wie sieht das Gegenereignis von „"+c.e+"“ aus?','Wie sieht das Gegenereignis von „"+(c.en||c.e)+"“ aus?')
     huette(setz,alle,falsch,fest) if k=='huette' else glockner(setz,alle,falsch); return t
 # Typische Rechenfehler beim Integrieren eines Polynoms fc auf [a; b], bevor nur noch „zu groß“ oder „zu klein“ bleibt
 INTEGRAL='''function intDeut(fc,a,b,v,formel){
@@ -143,11 +163,11 @@ def huette(setz,alle,falsch,fest):
     falsch('w6Of','var r=AB.gleichgross(f,0,t2,V[0]); if(AB.nah(V[0],pv(R,t1),.6)) r.s="So viel ist nach "+t1+" Stunden im Becken. Danach fließt aber wieder Wasser ab."; return r;')
     PI='AB.nah(V[0],%s/Math.PI,.011)?AB.satz("Der Faktor π fehlt noch."):'
     falsch('r1Of','return '+PI%'V0'.replace('V0','(Math.PI*k*k*h*h*h/3)')+'AB.nah(V[0],Math.PI*k*k*h*h*h,.02)?AB.satz("Das ist der Zylinder rundherum. Der Radius wächst aber erst von 0 an bis zu diesem Wert."):AB.nah(V[0],Math.PI*k*h*h/2,.02)?AB.satz("Unter dem Integral steht f(x)², denn jede Scheibe ist ein Kreis mit dem Radius f(x)."):null;')
-    falsch('r3Of','if(AB.nah(V[0],m*b,.011)&&b!==1) return AB.satz("Das ist das Integral. Für den Mittelwert wird noch durch die Länge "+num(b)+" des Intervalls dividiert."); if(AB.nah(V[0],f(b)/2,.011)) return AB.satz("Das ist die Mitte zwischen kleinstem und größtem Wert. Die Kurve ist aber über weite Strecken niedriger."); var r=AB.gleichgross(f,0,b,V[0]*b); if(V[0]>0) r.s=AB.D("Das rosa Rechteck")+" ist so hoch wie deine Antwort. "+(V[0]>f(b)?"So hoch kommt die Kurve aber nirgends, und ein Mittelwert liegt nie über dem größten Wert.":"Beim Mittelwert wäre es genau so groß wie die Fläche unter der Kurve. Es ist aber "+(V[0]>m?"größer.":"kleiner.")); return r;')
+    falsch('r3Of','if(AB.nah(V[0],m*b,.011)&&b!==1) return AB.satz("Das ist das Integral. Für den Mittelwert wird noch durch die Länge "+num(b)+" des Intervalls dividiert."); if(AB.nah(V[0],f(b)/2,.011)) return AB.satz("Das ist die Mitte zwischen kleinstem und größtem Wert. Die Kurve ist aber über weite Strecken niedriger."); var r=AB.gleichgross(f,0,b,V[0]*b); if(V[0]>0) r.s=AB.D("Das rosa Rechteck")+(r.raus?" reicht weit über das Bild hinaus. ":" ist so hoch wie deine Antwort. ")+(V[0]>f(b)?"So hoch kommt die Kurve aber nirgends, und ein Mittelwert liegt nie über dem größten Wert.":"Beim Mittelwert wäre es genau so groß wie die Fläche unter der Kurve. Es ist aber "+(V[0]>m?"größer.":"kleiner.")); return r;')
     falsch('r4Of','return '+PI%'(4/3*Math.PI*r*r*r)'+'AB.nah(V[0],2/3*Math.PI*r*r*r,.02)?AB.satz("Du hast erst ab 0 integriert. Die Kugel reicht aber von "+num(-r)+" bis "+num(r)+"."):AB.nah(V[0],4*Math.PI*r*r,.02)&&r!==3?AB.satz("Das ist die Oberfläche der Kugel."):null;')
     falsch('r5Of','return '+PI%'(Math.PI*h*h/(2*k))'+'AB.nah(V[0],Math.PI*h*h/k,.02)?AB.satz("Das ist der Zylinder rundherum. Der Radius ist aber nur ganz oben so groß, weiter unten sind die Scheiben kleiner."):null;')
     falsch('w12Of','return AB.satz(AB.nah(V[0],J/Vin,.011)?"Es gehört umgekehrt: Dividiert wird durch das Integral ohne a.":"Mach die Probe: Mit "+AB.D("a = "+num(V[0]))+" ist das Integral "+num(V[0]*J)+". Es soll "+num(Vin)+" sein.");')
-    falsch('r7Of','return AB.satz(V[0]<0?"Der Graph liegt über der Achse, das Integral ist deshalb positiv.":AB.nah(V[0],k/n,.011)?"Beim Integrieren steigt die Hochzahl um 1. Aus −"+n+" wird −"+(n-1)+", und durch diese neue Hochzahl wird dividiert.":AB.nah(V[0],k,.011)?"Das ist der Funktionswert bei x = 1, also die Höhe der Kurve am linken Rand. Gesucht ist die Fläche rechts davon.":"Setz zur Probe statt ∞ eine große Zahl ein, zum Beispiel b = 100. Der zweite Summand ist dann schon fast 0.");')
+    falsch('r7Of','return AB.satz(V[0]<0?"Der Graph liegt über der Achse, das Integral ist deshalb positiv.":AB.nah(V[0],k/n,.011)?"Beim Integrieren steigt die Hochzahl um 1. Aus −"+n+" wird −"+(n-1)+", und durch diese neue Hochzahl wird dividiert.":AB.nah(V[0],k,.011)?"Das ist der Funktionswert bei x = 1, also die Höhe der Kurve am linken Rand. Gesucht ist die Fläche rechts davon.":"Setz zur Probe statt ∞ eine große Zahl ein, zum Beispiel 100. Der Wert der Stammfunktion ist dort schon fast 0.");')
     falsch('r6Of','var ru=/Kreis/.test(Q.t), G=numInt(function(z){ return Math.sqrt(Q.A(z)/(ru?Math.PI:1)); },Q.z[0],Q.z[1],800), r; if(AB.nah(V[0],G,.011)||ru&&AB.nah(V[0],G*Math.PI,.011)) return AB.satz("Du hast "+(ru?"den Radius":"die Seitenlänge")+" integriert. Gebraucht wird in jeder Höhe der Flächeninhalt des Querschnitts, also zuerst quadrieren."); if(ru&&AB.nah(V[0],Q.V/Math.PI,.011)) return AB.satz("Der Faktor π fehlt noch."); if(V[0]<=0) return AB.satz("Ein Volumen ist immer größer als 0."); r=AB.gleichgross(Q.A,Q.z[0],Q.z[1],V[0]); r.s="Hier ist zu jeder Höhe z der Inhalt des Querschnitts aufgetragen. Die Fläche unter der Kurve ist das Volumen. "+r.s; return r;')
     falsch('r8Of','return AB.satz(AB.nah(V[0],h-1,.011)?"So hoch steht die Flüssigkeit über dem Boden. Gemessen wird aber vom Nullpunkt aus, der Boden liegt bei y = 1.":!(V[0]>1)?"Der Boden des Glases liegt bei y = 1, die Marke muss darüber sein.":V[0]>10?"Das Glas ist nur 10 cm hoch.":"Mach die Probe: Bis zur Höhe "+AB.D(num(V[0])+" cm")+" passen "+num(Math.PI/2*(V[0]-1)*(V[0]-1),1)+" ml ins Glas. Es sollen "+num(Vml)+" ml sein.");')
 def glockner(setz,alle,falsch):

@@ -7,7 +7,7 @@ const HOLEN = [
 ];
 const DREH = [
   { m: 506, s: 4, t: 'Die Kunden beschweren sich. Stell die Anlage auf 506 ml.', e: 'Neues μ, gleiche Form: Die Glocke wandert nur.' },
-  { m: 500, s: 2, t: 'Eine bessere Düse: gleiche Mitte, halb so viel Streuung.', e: 'Halbes σ, doppelte Höhe. Anders geht es nicht, denn das Glas muss voll bleiben.' },
+  { m: 506, s: 2, t: 'Eine bessere Düse: gleiche Mitte, halb so viel Streuung.', e: 'Halbes σ, doppelte Höhe. Anders geht es nicht, denn das Glas muss voll bleiben.' },
   { m: 496, s: 6, t: 'Die alte Anlage im Keller füllt zu wenig ein und streut stark.', e: 'Großes σ heißt breit und niedrig.' },
   { m: 502, s: 3, w: 1, t: 'Diesmal ohne Vorlage: Die Wendestellen sollen bei 499 und 505 liegen.', e: 'μ liegt genau dazwischen, σ ist der Abstand von der Mitte zur Wendestelle: μ = 502, σ = 3.' }
 ];

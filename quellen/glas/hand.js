@@ -4,10 +4,10 @@ const HANDZEIT = 6 / 15; /* Minuten pro Sekunde */
 /* gemeinsame Mechanik: S.u Zeit, S.z Zufluss, S.zs Stellung des Hebels, S.l Wasserstand, S.Q Spur, S.an Finger liegt auf */
 const HANDWERK = {
   strahl: () => S.an && S.u < 6 ? S.z : 0, soll: () => S.l,
-  start(r, l) { Object.assign(S, { r, u: 0, z: 0, zs: 0, l, l0: l, Q: [], an: 0, ok: 0, aus: null, txt: '' }); },
+  start(r, l) { Object.assign(S, { r, u: 0, z: 0, zs: 0, l, l0: l, fl: l, Q: [], an: 0, ok: 0, aus: null, txt: '' }); },
   lauf(dt) {
     if (!S.an || S.u >= 6 || S.ok || S.aus != null) return; dt = Math.min(dt * HANDZEIT, 6 - S.u); const a = S.z, m = V.max ? V.max(S.u) : 9; S.z += (Math.min(S.zs, m) - S.z) * Math.min(1, dt * 42); if (Math.abs(S.z - Math.min(S.zs, m)) < .02) S.z = Math.min(S.zs, m);
-    S.u = Math.min(6, S.u + dt); const l = S.l + (a + S.z) / 2 * dt; if (l < 0) { S.leer = 1; } S.l = klemm(l, 0, 20); const q = S.Q[S.Q.length - 1]; if (!q || S.u - q[0] > .035 || S.u >= 6) S.Q.push([rund(S.u, .001), rund(S.z, .001), rund(S.l, .001)]);
+    S.u = Math.min(6, S.u + dt); const l = S.l + (a + S.z) / 2 * dt; S.fl += (a + S.z) / 2 * dt; /* Fläche: läuft weiter, auch wenn das Glas schon voll ist */ if (l < 0) { S.leer = 1; } S.l = klemm(l, 0, 20); const q = S.Q[S.Q.length - 1]; if (!q || S.u - q[0] > .035 || S.u >= 6) S.Q.push([rund(S.u, .001), rund(S.z, .001), rund(S.l, .001)]);
     stand = soll = S.l; malen(); if (S.u >= 6) { S.an = 0; V.ziel(); neu(); } },
   hebel(K, lo, hi, x, y0, y1) {
     const Y = v => y1 - (v - lo) / (hi - lo) * (y1 - y0), k = Y(S.zs); V.vonY = y => { const v = klemm(lo + (y1 - y) / (y1 - y0) * (hi - lo), lo, hi); return Math.abs(v - Math.round(v)) < .13 ? Math.round(v) : rund(v, .05); };
@@ -28,13 +28,13 @@ const HAND = Object.assign({}, HANDWERK, { id: 'hand', t: 'Hahn', label: 'Graph 
   regie: 'Eine Person steuert am iPad, die Klasse sagt nach 3 Minuten voraus, wie viel es am Ende wird. Beim zugedeckten Glas zählen alle laut die Kästchen mit. Danach zwei Graphen mit gleicher Menge nebeneinander skizzieren lassen.',
   an() { V.start(0, 0); S.ani = V.lauf; }, max: u => (HANDAUF[S.r].max || (() => 9))(u),
   glas: () => { const R = HANDAUF[S.r], zu = R.tuch && !S.ok && S.aus == null; return zu ? { tuch: 1, skala: '-', ein: V.strahl(), marken: [] } : { marken: [[R.ziel, `Ziel ${R.ziel} l`, '#A3243B']] }; },
-  formel: () => S.ok || S.aus != null ? `<span class="int"><span class="flw">Fläche von Minute 0 bis 6</span>${ERG(S.l)}</span>` : `<span class="int"><span style="font:800 .62em H">${zahl(S.u)} min</span><span class="w"><b>${HANDAUF[S.r].tuch ? '?' : zahl(S.l)}</b> <b class="e">Liter</b></span></span>`,
+  formel: () => S.ok || S.aus != null ? `<span class="int"><span class="flw">Fläche von Minute 0 bis 6</span>${ERG(S.fl)}</span>` : `<span class="int"><span style="font:800 .62em H">${zahl(S.u)} min</span><span class="w"><b>${HANDAUF[S.r].tuch ? '?' : zahl(S.l)}</b> <b class="e">Liter</b></span></span>`,
   bild(W, H) {
     const R = HANDAUF[S.r], K = koord({ x: [0, 6], y: [0, 5], r: [58, W < 600 ? 64 : 84, W - (W <= 340 ? 66 : 92), H - 56], rand: 0, xl: 'Zeit t in Minuten', yl: 'Zufluss z in Liter pro Minute', yk: 'z in Liter/min' }); if (R.max) { kasten(K, 0, 3, 1, 5, 'var(--netz)', { opacity: .55 }); el('text', { x: K.X(1.5), y: K.Y(3), 'text-anchor': 'middle', class: 't', x_: 'verstopft' }); }
     if (!S.ok && S.aus == null) literkasten(K, 5, 4); V.unter(K); K.achsen(); V.spur(K, 1); if (S.ok || S.aus != null) return; const h = V.hebel(K, 0, 5, W - (W <= 340 ? 30 : 46), K.r[1], K.r[3]); el('line', { x1: K.X(S.u), x2: h.x - 27, y1: K.Y(S.z), y2: h.k, stroke: 'var(--rubin)', 'stroke-width': 2, 'stroke-dasharray': '4 6' }); punkt(K, S.u, S.z, '#A3243B', 9);
-    if (!S.Q.length) schild(W - 142, h.k - 2, 'Hier anfassen', W);
+    if (!S.Q.length) schild(W - 142, h.k - 46, 'Hier anfassen', W);
   },
-  ziel() { const R = HANDAUF[S.r], d = S.l - R.ziel; if (Math.abs(d) <= 1) { S.ok = 1; S.txt = `<span class="p">${Math.abs(d) < .15 ? 'Auf den Tropfen genau.' : `${zahl(S.l)} Liter, getroffen.`}</span> ${R.e}`; if (S.r === 2) fertig(); } else { S.aus = 1; S.txt = `<span class="n">${zahl(Math.abs(d))} Liter zu ${d > 0 ? 'viel' : 'wenig'}.</span> ${S.l >= 20 ? 'Der Zauberlehrling lässt grüßen.' : d > 0 ? 'Die Fläche ist zu groß geworden.' : 'Da fehlt noch Fläche unter dem Graphen.'}`; } },
+  ziel() { const R = HANDAUF[S.r], d = S.fl - R.ziel; if (Math.abs(d) <= 1) { S.ok = 1; S.txt = `<span class="p">${Math.abs(d) < .15 ? 'Auf den Tropfen genau.' : `${zahl(S.l)} Liter, getroffen.`}</span> ${R.e}`; if (S.r === 2) fertig(); } else { S.aus = 1; S.txt = `<span class="n">${zahl(Math.abs(d))} Liter zu ${d > 0 ? 'viel' : 'wenig'}.</span> ${S.fl > 20 ? 'Bei 20 Litern ist das Glas übergelaufen. Der Zauberlehrling lässt grüßen.' : d > 0 ? 'Die Fläche ist zu groß geworden.' : 'Da fehlt noch Fläche unter dem Graphen.'}`; } },
   fuss() {
     const R = HANDAUF[S.r], z = S.r === 2; if (S.ok) return { tun: [[z ? 'Noch einmal' : 'Weiter', () => { V.start(S.r + 1, 0); neu(); }]], satz: S.txt };
     if (S.aus != null) return { tun: [['Neuer Versuch', () => { V.start(S.r, 0); neu(); }]], satz: S.txt, klein: `Zähl die Kästchen: Es sollen ${R.ziel} sein.` }; return { satz: R.t, klein: `${S.r + 1} von 3. ${R.k || ''}${HTIPP}`, tun: S.Q.length && !S.an ? [{ um: [['Von vorn', () => { V.start(S.r, 0); neu(); }]] }] : [] }; } });

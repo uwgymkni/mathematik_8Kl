@@ -39,7 +39,7 @@ const P={
  async check(){ return alle(); }, async teil1(){ return alle(); }, async teil2(){ return alle(); },
  async anlage(){ await wahl0(1); for(let i=0;i<60&&S().n<3000;i++) await w(100); muss(S().n===3000,'3000 Flaschen'); muss(Math.abs(S().zone/3000-.6827)<.05,'Anteil '+S().zone/3000); await kl('−'); await kl('Glocke'); },
  async flaeche(){ const A=[[486,514],[500,514],[500,500]]; for(let r=0;r<3;r++){ await kl('Prüfen'); muss(!S().ok,'Start schon richtig'); Object.assign(S(),{a:A[r][0],b:A[r][1]}); await kl('Prüfen'); muss(S().ok,'Fläche '+V().p()); if(r<2) await kl('Weiter'); } },
- async regler(){ const A=[[506,4],[500,2],[496,6],[502,3]]; for(let r=0;r<4;r++){ V().dreh(...A[r]); await ruh(); muss(S().ok,'Regler '+r); if(r<3) await kl('Weiter'); } },
+ async regler(){ const A=[[506,4],[506,2],[496,6],[502,3]]; for(let r=0;r<4;r++){ V().dreh(...A[r]); await ruh(); muss(S().ok,'Regler '+r); if(r<3) await kl('Weiter'); } },
  async schaetzen(){ for(let r=0;r<4;r++){ V().marke(r*5); await kl('Hahn auf'); await ruh(); muss(S().ok,'Schätzen'); if(r<3) await kl('Weiter'); } },
  async puzzle(){ const L=[[4],[0,1,2,3,4],[6,7],[2,3,4],[0,1,2,5,6,7]]; for(let r=0;r<5;r++){ V().stueck(3,true); V().stueck(7,true); await kl('Hahn auf'); muss(!S().ok,'falsches Puzzle'); for(let i=0;i<8;i++) V().stueck(i,L[r].includes(i)); await kl('Hahn auf'); muss(S().ok,'Puzzle '+r); if(r<4) await kl('Weiter'); } },
  async selten(){ for(let r=0;r<4;r++){ await kl(['B','A','gleich','B'][r]); await ruh(); muss(satz().startsWith(r===3||r===1&&0?'Leider':'Richtig')||r===3,'Seltener '+r); muss(satz().startsWith('Richtig')===(r<3),'Wertung '+r); if(r<3) await kl('Weiter'); } },

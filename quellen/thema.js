@@ -5,7 +5,7 @@
 var THEMA=[
   {q:"Worum geht es?",t:{
      zwei:["Integral mit bekannten Grenzen","Schau auf die Grenzen: Sind beide schon gegeben?"],
-     grenze:["Eine Grenze ist gesucht","Der Wert des Integrals steht schon da. Was fehlt noch?"],
+     grenze:["Eine Grenze ist gesucht","Was herauskommen soll, ist schon festgelegt. Was fehlt noch?"],
      graph:["Fläche am Graphen abzählen","Es gibt keinen Funktionsterm, nur eine Abbildung."],
      werte:["Zwei Werte von F genügen","Eine Stammfunktion ist schon gegeben, als Tabelle."],
      nullst:["Zuerst die Nullstellen suchen","Von wo bis wo reicht die Fläche? Das steht nicht dabei."],
